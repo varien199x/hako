@@ -1,0 +1,110 @@
+#version 450
+#extension GL_EXT_shader_explicit_arithmetic_types_int64 : require
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+
+layout(local_size_x = 128, local_size_y = 1, local_size_z = 1) in;
+
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer BufU4  { uvec4 v[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer XF32   { vec4 v[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer OutF32 { float y[]; };
+
+layout(push_constant) uniform PC {
+    uint64_t w_addr;
+    uint64_t x_addr;
+    uint64_t out_addr;
+    uint nrows;
+    uint nb;
+    uint batch;
+    uint x_stride_v4;
+} pc;
+
+void main() {
+    uint row = gl_GlobalInvocationID.x;
+    if (row >= pc.nrows) return;
+    uint grp = gl_WorkGroupID.x;
+    uint lane = gl_LocalInvocationID.x;
+    uint tok_base = gl_WorkGroupID.y * 8u;
+    if (tok_base >= pc.batch) return;
+    uint n_tok = min(8u, pc.batch - tok_base);
+
+    BufU4 W4 = BufU4(pc.w_addr);
+    XF32  X  = XF32(pc.x_addr);
+
+    uint base = grp * pc.nb * 1152u;
+    float acc[8];
+    for (uint k = 0u; k < 8u; k++) acc[k] = 0.0;
+
+    for (uint b = 0u; b < pc.nb; b++, base += 1152u) {
+        uvec4 hdr = W4.v[base + lane];
+        vec2 dd = unpackHalf2x16(hdr.x);
+        float d = dd.x * 255.0;
+        float dm = dd.y;
+        uint xb = b * 64u;
+        float bpos[8];
+        float bmin[8];
+        for (uint k = 0u; k < 8u; k++) { bpos[k] = 0.0; bmin[k] = 0.0; }
+
+        for (uint c = 0u; c < 4u; c++) {
+            float s1, m1, s2, m2;
+            if (c < 2u) {
+                uint sh = c * 16u;
+                s1 = float((hdr.y >> sh) & 63u);
+                s2 = float((hdr.y >> (sh + 8u)) & 63u);
+                m1 = float((hdr.z >> sh) & 63u);
+                m2 = float((hdr.z >> (sh + 8u)) & 63u);
+            } else {
+                uint sh = (c - 2u) * 16u;
+                s1 = float(((hdr.w >> sh) & 15u) | (((hdr.y >> (sh + 6u)) & 3u) << 4u));
+                s2 = float(((hdr.w >> (sh + 8u)) & 15u) | (((hdr.y >> (sh + 14u)) & 3u) << 4u));
+                m1 = float(((hdr.w >> (sh + 4u)) & 15u) | (((hdr.z >> (sh + 6u)) & 3u) << 4u));
+                m2 = float(((hdr.w >> (sh + 12u)) & 15u) | (((hdr.z >> (sh + 14u)) & 3u) << 4u));
+            }
+            // Load quantized weights ONCE and reuse across all `n_tok` tokens in tile!
+            uvec4 q0 = W4.v[base + (1u + c * 2u) * 128u + lane];
+            uvec4 q1 = W4.v[base + (2u + c * 2u) * 128u + lane];
+
+            vec4 wl0 = unpackUnorm4x8(q0.x & 0x0F0F0F0Fu);
+            vec4 wl1 = unpackUnorm4x8(q0.y & 0x0F0F0F0Fu);
+            vec4 wl2 = unpackUnorm4x8(q0.z & 0x0F0F0F0Fu);
+            vec4 wl3 = unpackUnorm4x8(q0.w & 0x0F0F0F0Fu);
+            vec4 wl4 = unpackUnorm4x8(q1.x & 0x0F0F0F0Fu);
+            vec4 wl5 = unpackUnorm4x8(q1.y & 0x0F0F0F0Fu);
+            vec4 wl6 = unpackUnorm4x8(q1.z & 0x0F0F0F0Fu);
+            vec4 wl7 = unpackUnorm4x8(q1.w & 0x0F0F0F0Fu);
+
+            vec4 wh0 = unpackUnorm4x8((q0.x >> 4u) & 0x0F0F0F0Fu);
+            vec4 wh1 = unpackUnorm4x8((q0.y >> 4u) & 0x0F0F0F0Fu);
+            vec4 wh2 = unpackUnorm4x8((q0.z >> 4u) & 0x0F0F0F0Fu);
+            vec4 wh3 = unpackUnorm4x8((q0.w >> 4u) & 0x0F0F0F0Fu);
+            vec4 wh4 = unpackUnorm4x8((q1.x >> 4u) & 0x0F0F0F0Fu);
+            vec4 wh5 = unpackUnorm4x8((q1.y >> 4u) & 0x0F0F0F0Fu);
+            vec4 wh6 = unpackUnorm4x8((q1.z >> 4u) & 0x0F0F0F0Fu);
+            vec4 wh7 = unpackUnorm4x8((q1.w >> 4u) & 0x0F0F0F0Fu);
+
+            for (uint k = 0u; k < n_tok; k++) {
+                uint xc = (tok_base + k) * pc.x_stride_v4 + xb + c * 16u;
+                vec4 xl0=X.v[xc],     xl1=X.v[xc+1u], xl2=X.v[xc+2u], xl3=X.v[xc+3u];
+                vec4 xl4=X.v[xc+4u],  xl5=X.v[xc+5u], xl6=X.v[xc+6u], xl7=X.v[xc+7u];
+                vec4 xh0=X.v[xc+8u],  xh1=X.v[xc+9u], xh2=X.v[xc+10u],xh3=X.v[xc+11u];
+                vec4 xh4=X.v[xc+12u], xh5=X.v[xc+13u],xh6=X.v[xc+14u],xh7=X.v[xc+15u];
+
+                float sl = dot(wl0, xl0) + dot(wl1, xl1) + dot(wl2, xl2) + dot(wl3, xl3)
+                         + dot(wl4, xl4) + dot(wl5, xl5) + dot(wl6, xl6) + dot(wl7, xl7);
+                float sh2 = dot(wh0, xh0) + dot(wh1, xh1) + dot(wh2, xh2) + dot(wh3, xh3)
+                          + dot(wh4, xh4) + dot(wh5, xh5) + dot(wh6, xh6) + dot(wh7, xh7);
+                vec4 ml = (xl0+xl1)+(xl2+xl3)+(xl4+xl5)+(xl6+xl7);
+                vec4 mh = (xh0+xh1)+(xh2+xh3)+(xh4+xh5)+(xh6+xh7);
+                bpos[k] += s1 * sl + s2 * sh2;
+                bmin[k] += m1 * (ml.x+ml.y+ml.z+ml.w) + m2 * (mh.x+mh.y+mh.z+mh.w);
+            }
+        }
+        for (uint k = 0u; k < n_tok; k++) {
+            acc[k] += d * bpos[k] - dm * bmin[k];
+        }
+    }
+    OutF32 O = OutF32(pc.out_addr);
+    for (uint k = 0u; k < n_tok; k++) {
+        O.y[(tok_base + k) * pc.nrows + row] = acc[k];
+    }
+}

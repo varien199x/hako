@@ -1,0 +1,13 @@
+[package]
+name = "pocket-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "pocket_ffi"
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[dependencies]
+pocket-engine = { path = "../pocket-engine" }
+serde_json.workspace = true

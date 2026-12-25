@@ -1,0 +1,31 @@
+# Rust build artifacts
+/target/
+/target-android/
+/target-live/
+**/*.rs.bk
+
+# Android build outputs, APKs/AABs, and keystores
+/android-app/build/
+/android-app/dist/
+**/*.apk
+**/*.aab
+**/*.idsig
+**/*.keystore
+**/*.jks
+
+# Downloaded models, local demos, and video/handoff archives
+/models/
+/demos/
+/design-handoff/
+**/*.gguf
+**/*.hakokv
+**/*.zip
+**/*.mp4
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/

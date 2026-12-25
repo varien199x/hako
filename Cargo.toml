@@ -1,0 +1,28 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/pocket-engine",
+    "crates/pocket-ffi",
+    "crates/pocket-tui",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+clap = { version = "4.6.10", default-features = false, features = ["std", "derive", "help", "usage"] }
+libc = "0.2.192"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.21"
+unicode-width = "0.2.3"
+winapi = { version = "0.3.9", features = ["handleapi", "memoryapi", "minwindef", "sysinfoapi", "winbase", "wincon", "winnt", "processenv", "consoleapi", "winuser"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "unwind"
+strip = true

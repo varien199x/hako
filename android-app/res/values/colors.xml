@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="hako_bg">#070708</color>
+    <color name="hako_sheet">#0D0D0F</color>
+    <color name="hako_well">#151517</color>
+    <color name="hako_line">#2A2B31</color>
+    <color name="hako_ink">#E8E6E1</color>
+    <color name="hako_ink2">#B3B5BB</color>
+    <color name="hako_ink3">#8B909B</color>
+    <color name="hako_seal">#F2503F</color>
+    <color name="hako_on_seal">#070708</color>
+    <color name="hako_live">#9DB4E0</color>
+    <color name="hako_warn">#D9A441</color>
+    <color name="hako_warn_bg">#241D0E</color>
+    <color name="hako_err">#F08A76</color>
+    <color name="hako_err_bg">#2A1310</color>
+    <color name="hako_scrim">#9E000000</color>
+    <color name="hako_sigil">#E8E6E1</color>
+    <color name="hako_seal_pressed">#C93F31</color>
+    <color name="hako_disabled">#5A5D66</color>
+    <color name="hako_stop_pressed">#3A3B42</color>
+    <color name="hako_segment_pressed">#1F2024</color>
+    <color name="hako_notification_accent">#9DB4E0</color>
+</resources>
