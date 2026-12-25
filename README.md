@@ -4,6 +4,10 @@ A pure-Rust, **zero-`llama.cpp`** on-device LLM inference engine, cross-platform
 
 Everything runs locally on device — no `llama.cpp`, no `candle`, no `burn`, no React Native/Compose bloat, and no cloud telemetry.
 
+[![Hako v0.5.0 vs PocketPal AI v1.25.1 — Pixel 10 Pro XL 1.0x Real-Time Comparison](docs/hako-vs-pocketpal-poster.png)](https://github.com/varien199x/hako/releases/download/v0.5.0/hako-vs-pocketpal-pixel10.mp4)
+
+**[▶ Watch / Download `hako-vs-pocketpal-pixel10.mp4` (1080p, 1.0× real time)](https://github.com/varien199x/hako/releases/download/v0.5.0/hako-vs-pocketpal-pixel10.mp4)** · **[⬇ Download `hako.apk` v0.5.0 (3.17 MB)](https://github.com/varien199x/hako/releases/download/v0.5.0/hako.apk)**
+
 ---
 
 ## Head-to-Head vs. PocketPal AI (`llama.cpp`) on Pixel 10 Pro XL
