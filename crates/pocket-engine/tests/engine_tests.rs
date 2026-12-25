@@ -1426,3 +1426,68 @@ fn disk_kv_prefix_cache_survives_cold_reload_exact() {
     let _ = std::fs::remove_dir_all(&kv_dir);
     let _ = std::fs::remove_file(&path);
 }
+
+#[test]
+fn tokenizer_preserves_think_delimiters_even_when_control() {
+    let path = std::env::temp_dir().join(format!(
+        "pocket_think_tok_{}.gguf",
+        std::process::id()
+    ));
+    let vocab = [
+        "<|endoftext|>",
+        "<|im_end|>",
+        "<think>",
+        "</think>",
+        "Hello",
+        "world",
+    ];
+    // Mark control tokens with token_type = 3 (CONTROL), including <think> and </think> as Qwen3 does.
+    let ttypes: [i32; 6] = [3, 3, 3, 3, 1, 1];
+
+    fn push_str(buf: &mut Vec<u8>, s: &str) {
+        buf.extend_from_slice(&(s.len() as u64).to_le_bytes());
+        buf.extend_from_slice(s.as_bytes());
+    }
+    let mut bytes = Vec::new();
+    bytes.extend_from_slice(b"GGUF");
+    bytes.extend_from_slice(&3u32.to_le_bytes()); // version 3
+    bytes.extend_from_slice(&0u64.to_le_bytes()); // 0 tensors
+    bytes.extend_from_slice(&5u64.to_le_bytes()); // 5 metadata KVs
+    // 1. general.architecture = "qwen3" (type 8 = STRING)
+    push_str(&mut bytes, "general.architecture");
+    bytes.extend_from_slice(&8u32.to_le_bytes());
+    push_str(&mut bytes, "qwen3");
+    // 2. tokenizer.ggml.model = "gpt2"
+    push_str(&mut bytes, "tokenizer.ggml.model");
+    bytes.extend_from_slice(&8u32.to_le_bytes());
+    push_str(&mut bytes, "gpt2");
+    // 3. tokenizer.ggml.tokens (type 9 = ARRAY of 8 = STRING)
+    push_str(&mut bytes, "tokenizer.ggml.tokens");
+    bytes.extend_from_slice(&9u32.to_le_bytes());
+    bytes.extend_from_slice(&8u32.to_le_bytes());
+    bytes.extend_from_slice(&(vocab.len() as u64).to_le_bytes());
+    for v in &vocab {
+        push_str(&mut bytes, v);
+    }
+    // 4. tokenizer.ggml.token_type (type 9 = ARRAY of 5 = INT32)
+    push_str(&mut bytes, "tokenizer.ggml.token_type");
+    bytes.extend_from_slice(&9u32.to_le_bytes());
+    bytes.extend_from_slice(&5u32.to_le_bytes());
+    bytes.extend_from_slice(&(ttypes.len() as u64).to_le_bytes());
+    for t in &ttypes {
+        bytes.extend_from_slice(&t.to_le_bytes());
+    }
+    // 5. tokenizer.ggml.eos_token_id = 1 (type 4 = UINT32)
+    push_str(&mut bytes, "tokenizer.ggml.eos_token_id");
+    bytes.extend_from_slice(&4u32.to_le_bytes());
+    bytes.extend_from_slice(&1u32.to_le_bytes());
+
+    std::fs::write(&path, bytes).unwrap();
+
+    let gguf = GgufFile::open(&path).unwrap();
+    let tok = Tokenizer::from_gguf(&gguf).unwrap();
+    // Control tokens <|endoftext|> and <|im_end|> stay stripped, while <think> and </think> pass through.
+    assert_eq!(tok.decode(&[0, 1]), "");
+    assert_eq!(tok.decode(&[2, 4, 3, 5]), "<think>Hello</think>world");
+    let _ = std::fs::remove_file(&path);
+}

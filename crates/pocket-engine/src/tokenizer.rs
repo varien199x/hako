@@ -111,13 +111,17 @@ impl Tokenizer {
             let id = idx as u32;
             let ttype = token_types.get(idx).copied().unwrap_or(1);
             let is_special = ttype == 3 || ttype == 4; // CONTROL or USER_DEFINED
+            // Preserve `<think>` / `</think>` reasoning delimiters so UIs can render collapsible thought blocks.
+            let passthrough_special = is_special && matches!(tok.as_str(), "<think>" | "</think>");
 
             if is_special && !tok.is_empty() {
                 special_tokens.push((tok.clone(), id));
             }
 
             if kind == TokenizerKind::ByteBpe {
-                if is_special {
+                if passthrough_special {
+                    decoded_bytes.push(tok.as_bytes().to_vec());
+                } else if is_special {
                     decoded_bytes.push(Vec::new());
                 } else {
                     let mut bytes = Vec::with_capacity(tok.len());
@@ -144,6 +148,8 @@ impl Tokenizer {
                 if let Some(b) = parse_spm_byte_token(tok) {
                     byte_tokens[b as usize] = Some(id);
                     decoded_bytes.push(vec![b]);
+                } else if passthrough_special {
+                    decoded_bytes.push(tok.as_bytes().to_vec());
                 } else if is_special {
                     decoded_bytes.push(Vec::new());
                 } else {

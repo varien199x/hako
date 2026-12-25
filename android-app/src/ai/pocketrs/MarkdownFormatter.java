@@ -194,7 +194,9 @@ public final class MarkdownFormatter {
         blp.topMargin = dpx(ctx, 4);
 
         Runnable sync = () -> {
-            boolean open = expandedState[0];
+            // Show the reasoning trace live while actively thinking, then collapse cleanly once `</think>` arrives
+            // (unless the user explicitly toggled it open).
+            boolean open = !closed || expandedState[0];
             String chev = open ? "⌄" : "›";
             if (!closed) {
                 row.setText(chev + "  Thinking…");

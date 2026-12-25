@@ -1217,8 +1217,8 @@ public class MainActivity extends Activity {
                                 lastUiMs[0] = now;
                                 final String snap = fullReply.toString();
                                 final double thinkSec = thinkEndMs[0] > 0
-                                    ? (thinkEndMs[0] - genStartMs) / 1000.0
-                                    : (now - genStartMs) / 1000.0;
+                                    ? (thinkEndMs[0] - (decodeStartMs[0] > 0 ? decodeStartMs[0] : genStartMs)) / 1000.0
+                                    : (now - (decodeStartMs[0] > 0 ? decodeStartMs[0] : genStartMs)) / 1000.0;
                                 ui.post(() -> {
                                     if (firstTok) {
                                         tv.prefillBox.setVisibility(View.GONE);
@@ -1280,10 +1280,13 @@ public class MainActivity extends Activity {
             final double fAcc = accPct;
             final int fGen = genTok;
             final String fPlain = plainStats;
-            final double thinkSec = thinkEndMs[0] > 0 ? (thinkEndMs[0] - genStartMs) / 1000.0 : 0.0;
+            final double thinkSec = thinkEndMs[0] > 0
+                ? (thinkEndMs[0] - (decodeStartMs[0] > 0 ? decodeStartMs[0] : genStartMs)) / 1000.0
+                : 0.0;
+            final String cleanReply = stripThinkBlock(finalText);
 
             if (!finalText.isEmpty()) {
-                history.add(new String[] { "assistant", finalText });
+                history.add(new String[] { "assistant", cleanReply.isEmpty() ? finalText : cleanReply });
                 activeThread.turns.add(new ChatStore.Turn("assistant", finalText, fPlain, thinkSec));
                 chatStore.save(activeThread);
             }
@@ -1306,7 +1309,8 @@ public class MainActivity extends Activity {
                 tv.copyReplyBtn.setOnClickListener(v -> {
                     ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
                     if (cm != null) {
-                        cm.setPrimaryClip(ClipData.newPlainText("hako_reply", finalText));
+                        String copyTxt = cleanReply.isEmpty() ? finalText : cleanReply;
+                        cm.setPrimaryClip(ClipData.newPlainText("hako_reply", copyTxt));
                         Toast.makeText(MainActivity.this, "Reply copied", Toast.LENGTH_SHORT).show();
                     }
                 });
@@ -1887,6 +1891,17 @@ public class MainActivity extends Activity {
         if (jumpLatestBtn == null || chatScroll == null) return;
         boolean show = !history.isEmpty() && !isNearBottom();
         jumpLatestBtn.setVisibility(show ? View.VISIBLE : View.GONE);
+    }
+
+    private static String stripThinkBlock(String raw) {
+        if (raw == null) return "";
+        int start = raw.indexOf("<think>");
+        if (start < 0) return raw.trim();
+        int end = raw.indexOf("</think>", start + 7);
+        String before = raw.substring(0, start).trim();
+        if (end < 0) return before;
+        String after = raw.substring(end + 8).trim();
+        return before.isEmpty() ? after : (after.isEmpty() ? before : (before + "\n\n" + after));
     }
 
     private void scrollToBottom() {

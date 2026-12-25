@@ -13,10 +13,10 @@ Measured on the exact same **Google Pixel 10 Pro XL** (Tensor G5, 16 GB RAM, And
 | Metric | **PocketPal AI `v1.25.1`** (`llama.cpp` + React Native) | **Hako `v0.5.0`** (100% Pure Rust) | **Hako Delta** |
 |---|---:|---:|---:|
 | **Installed APK Size** (`pm path`) | `209 MB` (`54 MB` base + `155 MB` arm64) | **`3.17 MB`** (dual-ABI `arm64` + `x86_64`) | **`66× smaller`** |
-| **Model Load Time** (`2.33 GiB` GGUF) | `~5.76 s` | **`428.5 ms`** (zero-copy `mmap`) | **`13.4× faster`** |
-| **Private Dirty RAM** (`dumpsys meminfo`) | `3,320 MB` (`3.03 GiB` Native Heap) | **`160.6 MB`** (`74.4 MB` Native Heap; `2.33 GiB` clean file-backed `mmap`) | **`20.7× less dirty RAM`** |
-| **Total PSS RAM** (`dumpsys meminfo`) | `3,408 MB` (`3.25 GiB`) | **`2,614 MB`** (`2.49 GiB`) | **`-794 MB` (`-23%`)** |
-| **Decode Speed** (app-reported) | `8.82 tok/s` (`113 ms/tok`) | **`9.4 tok/s`** (`106 ms/tok`) | **`+6.6% faster`** |
+| **Model Load Time** (`2.33 GiB` GGUF) | `~5.76 s` | **`428.5 ms`** cold / `166 ms` warm (`mmap`) | **`13.4× faster`** |
+| **Private Dirty RAM** (`dumpsys meminfo`) | `3,329 MB` (`3.03 GiB` Native Heap) | **`174.2 MB`** (`86.9 MB` Native Heap; `2.33 GiB` clean file-backed `mmap`) | **`19.1× less dirty RAM`** |
+| **Total PSS RAM** (`dumpsys meminfo`) | `3,399 MB` (`3.24 GiB`) | **`2,627 MB`** (`2.51 GiB`) | **`-772 MB` (`-23%`)** |
+| **Decode Speed** (full reasoning + 2-sentence answer) | `8.67 tok/s` (`115 ms/tok`) | **`8.9 tok/s`** (`112 ms/tok`, `292 tok`; `9.4 tok/s` first 64 tok) | **`+2.7% faster`** |
 | **26.4B Looped MoE + Lossless DSpark** (`Inkling 2 Mini`) | Not supported | **`7.07 tok/s`** code · **`5.5 tok/s`** prose (`2.1 s` disk-KV TTFT) | **Native in Hako** |
 
 > *Notes:* Both apps ran on CPU (`ARMv9.2 i8mm` for Hako; `llama.rn` default CPU backend for PocketPal AI v1.25.1) with the other app force-stopped beforehand. On Tensor G5, Hako's opt-in PowerVR Vulkan hybrid backend (`9.7 tok/s` prefill / `4.4 tok/s` decode) is `2.1–2.5×` slower than ARMv9.2 `i8mm` CPU, so CPU remains the default on Pixel 10.
