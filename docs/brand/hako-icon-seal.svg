@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#F2503F"/>
+  <g transform="translate(86 86) scale(3.4)">
+  <path fill="#070708" d="M50 4C52 34 62 46 92 50C62 54 52 66 50 96C48 66 38 54 8 50C38 46 48 34 50 4Z"/>
+  <path fill="#070708" d="M34 35 C25 33 18 26 17 15 C23 23 29 28 36 30 Z"/>
+  <path fill="#070708" d="M34 65 C25 67 18 74 17 85 C23 77 29 72 36 70 Z"/>
+  <path fill="#070708" d="M66 35 C75 33 82 26 83 15 C77 23 71 28 64 30 Z"/>
+  <path fill="#070708" d="M66 65 C75 67 82 74 83 85 C77 77 71 72 64 70 Z"/>
+  </g>
+</svg>

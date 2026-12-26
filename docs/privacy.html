@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hako — Privacy Policy</title>
+  <style>
+    :root {
+      --bg: #070708; --sheet: #0D0D0F; --line: #2A2B31;
+      --ink: #E8E6E1; --ink2: #B3B5BB; --ink3: #8B909B;
+      --seal: #F2503F; --live: #9DB4E0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 48px 20px 80px;
+      background: var(--bg); color: var(--ink);
+      font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    main { max-width: 720px; margin: 0 auto; }
+    .eyebrow {
+      font: 500 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--live); letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    h1 { font-size: 36px; margin: 8px 0 12px; letter-spacing: -0.02em; }
+    h2 { font-size: 19px; margin: 32px 0 8px; color: var(--ink); }
+    p, li { color: var(--ink2); }
+    .card {
+      background: var(--sheet); border: 1px solid var(--line);
+      padding: 20px 24px; margin: 24px 0;
+    }
+    code {
+      font: 14px ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--ink); background: #151517; padding: 2px 6px;
+    }
+    a { color: var(--live); }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+    footer { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink3); }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">Hako · io.varien.hako · Local AI Inference</div>
+    <h1>Privacy Policy</h1>
+    <p><strong>Effective date:</strong> December 26, 2026</p>
+
+    <div class="card">
+      <strong>Short version:</strong> Hako runs language models 100% locally on your device. We do not collect, store, transmit, sell, or share your prompts, conversations, files, device identifiers, analytics, or crash telemetry.
+    </div>
+
+    <h2>1. On-Device Inference &amp; Local Storage</h2>
+    <p>All AI inference runs exclusively on your phone's local hardware using the open-source Rust engine inside Hako. Prompts, assistant responses, chat history (<code>files/chats</code>), downloaded GGUF models (<code>files/models</code>), and system-prompt KV caches (<code>files/kv_cache</code>) remain strictly inside the app's private local storage on your device. Uninstalling Hako or using the in-app delete controls removes that local data.</p>
+
+    <h2>2. Network Access</h2>
+    <p>Hako requests the Android <code>INTERNET</code> permission solely so you can download open-source <code>.gguf</code> model files that you explicitly choose from Hugging Face (or a direct URL you paste). When downloading a model, your device connects directly to the host of that file (for example, <code>huggingface.co</code>), which may log standard HTTP request metadata (such as your IP address) under its own privacy policy. Hako operates no backend servers and never sends chat text over the network.</p>
+
+    <h2>3. Foreground Service &amp; Notifications</h2>
+    <p>Hako uses an Android <code>dataSync</code> foreground service and local notification channel strictly while downloading large multi-gigabyte model files or actively running a user-initiated local generation so Android does not terminate the operation mid-flight.</p>
+
+    <h2>4. AI-Generated Content</h2>
+    <p>Responses are generated locally by third-party open-source models you choose to download and load. Outputs may be inaccurate or offensive. Hako provides an in-app flag control on every assistant reply so you can hide/remove unwanted outputs locally and report model or app issues to the open-source repository.</p>
+
+    <h2>5. Third-Party SDKs, Ads &amp; Analytics</h2>
+    <p>Hako contains zero third-party analytics SDKs, zero advertising SDKs, zero tracking pixels, and zero account login flows.</p>
+
+    <h2>6. Children's Privacy</h2>
+    <p>Hako does not knowingly collect personal information from anyone, including children under 13.</p>
+
+    <h2>7. Contact &amp; Source Code</h2>
+    <p>Hako is open source under the MIT License. You can audit the full source code or open an issue at <a href="https://github.com/varien199x/hako">github.com/varien199x/hako</a>.</p>
+
+    <hr />
+    <footer>Hako (io.varien.hako) · Open-source pure-Rust local inference</footer>
+  </main>
+</body>
+</html>

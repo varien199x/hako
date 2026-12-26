@@ -54,7 +54,7 @@ public final class InferenceService extends Service {
         }
         PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
         if (pm != null) {
-            wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ai.pocketrs:inference");
+            wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, getPackageName() + ":inference");
             wakeLock.setReferenceCounted(false);
         }
     }

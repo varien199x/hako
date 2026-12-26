@@ -6,9 +6,11 @@
 
 # Android build outputs, APKs/AABs, and keystores
 /android-app/build/
+/android-app/build-aab/
 /android-app/dist/
 **/*.apk
 **/*.aab
+**/*.apks
 **/*.idsig
 **/*.keystore
 **/*.jks

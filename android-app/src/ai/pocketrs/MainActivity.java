@@ -1318,6 +1318,8 @@ public class MainActivity extends Activity {
                 tv.retryReplyBtn.setOnClickListener(v -> {
                     if (!generating.get()) sendUserPrompt(userText, temp, maxTok);
                 });
+                tv.flagReplyBtn.setVisibility(View.VISIBLE);
+                tv.flagReplyBtn.setOnClickListener(v -> showFlagOutputDialog(tv, cleanReply.isEmpty() ? finalText : cleanReply));
                 syncSendButton();
                 updateComposerStrip();
                 if (isNearBottom()) scrollToBottom();
@@ -1395,6 +1397,7 @@ public class MainActivity extends Activity {
         TextView footerStatsTv;
         TextView copyReplyBtn;
         TextView retryReplyBtn;
+        TextView flagReplyBtn;
     }
 
     /** Borderless assistant turn + real chunk-step Prefill row (Screen 13) + Copy/Retry footer (Screen 01). */
@@ -1498,6 +1501,18 @@ public class MainActivity extends Activity {
         tv.retryReplyBtn.setBackground(TelemetryViews.interactiveCut(this, TelemetryViews.CUT_CHIP, 0, TelemetryViews.WELL, 0, 0));
         tv.retryReplyBtn.setVisibility(View.GONE);
         tv.footerRow.addView(tv.retryReplyBtn);
+
+        tv.flagReplyBtn = new TextView(this);
+        tv.flagReplyBtn.setText("⚑");
+        tv.flagReplyBtn.setContentDescription("Report AI output");
+        tv.flagReplyBtn.setTextColor(TelemetryViews.INK3);
+        tv.flagReplyBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+        tv.flagReplyBtn.setGravity(Gravity.CENTER);
+        tv.flagReplyBtn.setMinWidth(dpx(40));
+        tv.flagReplyBtn.setMinHeight(dpx(40));
+        tv.flagReplyBtn.setBackground(TelemetryViews.interactiveCut(this, TelemetryViews.CUT_CHIP, 0, TelemetryViews.WELL, 0, 0));
+        tv.flagReplyBtn.setVisibility(View.GONE);
+        tv.footerRow.addView(tv.flagReplyBtn);
 
         turn.addView(tv.footerRow, flp);
         chatContainer.addView(turn, lp);
@@ -1891,6 +1906,32 @@ public class MainActivity extends Activity {
         if (jumpLatestBtn == null || chatScroll == null) return;
         boolean show = !history.isEmpty() && !isNearBottom();
         jumpLatestBtn.setVisibility(show ? View.VISIBLE : View.GONE);
+    }
+
+    private void showFlagOutputDialog(TurnViews tv, String replyText) {
+        android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
+        b.setTitle("Report AI output");
+        b.setMessage("Responses are generated locally by open-source models on your phone and may be inaccurate or inappropriate. Nothing you type leaves your device.");
+        b.setPositiveButton("Hide reply", (d, w) -> {
+            tv.bodyContainer.removeAllViews();
+            TextView hidden = new TextView(this);
+            hidden.setText("Output hidden by user.");
+            hidden.setTextColor(TelemetryViews.INK3);
+            hidden.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+            hidden.setTypeface(HakoFonts.mono(this));
+            tv.bodyContainer.addView(hidden);
+            Toast.makeText(this, "Reply hidden locally", Toast.LENGTH_SHORT).show();
+        });
+        b.setNeutralButton("Report issue", (d, w) -> {
+            try {
+                Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/varien199x/hako/issues/new"));
+                startActivity(i);
+            } catch (Throwable ignored) {
+                Toast.makeText(this, "Report issues at github.com/varien199x/hako", Toast.LENGTH_LONG).show();
+            }
+        });
+        b.setNegativeButton("Cancel", null);
+        b.show();
     }
 
     private static String stripThinkBlock(String raw) {
