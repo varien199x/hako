@@ -1,0 +1,30 @@
+[
+  {
+    "repo": "LiquidAI/LFM3-1.7B-GGUF",
+    "rev": "cd0c74c575b5c416f3011b5b4c298077f26ca8c2",
+    "file": "LFM3-1.7B-QAD-Q4_0.gguf",
+    "size_bytes": 1049615680,
+    "sha256": "43a7d09a0e9cba91b63eb7052488b9564569bddfd65754d2e426465e572a7452"
+  },
+  {
+    "repo": "unsloth/Qwen3-4B-Instruct-2507-GGUF",
+    "rev": "a06e946bb6b655725eafa393f4a9745d460374c9",
+    "file": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "size_bytes": 2497281120,
+    "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"
+  },
+  {
+    "repo": "openbmb/MiniCPM5-15B-A2.5B-GGUF",
+    "rev": "b88a7997e986940c7c55bb6f584ff73d2322ae66",
+    "file": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+    "size_bytes": 9115883936,
+    "sha256": "658e7b698a9ad0a7bd061b9a676a48c5c6acc0cf8bb98e327d6b3c8b306cf523"
+  },
+  {
+    "repo": "LiquidAI/LFM3-1.7B-DFlash2-GGUF",
+    "rev": "main",
+    "file": "LFM3-1.7B-DFlash2-Q4_0.gguf",
+    "size_bytes": 231948000,
+    "sha256": "21f902addbb3c402f022a63fc2b06f94393eccc091de3c9da7f61451ddd63707"
+  }
+]

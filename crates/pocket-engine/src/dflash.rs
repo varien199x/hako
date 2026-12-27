@@ -148,7 +148,7 @@ impl DFlashDrafter {
         let rope_freq_base = gguf.meta_f32("dflash.rope.freq_base").unwrap_or(500_000.0);
         let swa_window = gguf
             .meta_usize("dflash.attention.sliding_window")
-            .unwrap_or(2048);
+            .unwrap_or(usize::MAX);
         let block_size = gguf.meta_usize("dflash.block_size").unwrap_or(16);
         let conv_kernel_size = gguf.meta_usize("dflash.conv_kernel_size").unwrap_or(2);
         let conv_group_size = gguf.meta_usize("dflash.conv_group_size").unwrap_or(16);
@@ -451,7 +451,7 @@ impl DFlashDrafter {
     }
 
     /// Generate up to `draft_block_size - 1` speculative draft tokens starting after `anchor_tok`
-    /// at `start_pos` in ONE parallel block-diffusion forward pass!
+    /// at `start_pos` in ONE parallel block-diffusion forward pass for a `TransformerModel` target.
     pub fn draft_block(
         &mut self,
         target_gguf: &GgufFile,
@@ -461,6 +461,59 @@ impl DFlashDrafter {
         draft_block_size: usize,
         p_min: f32,
     ) -> Vec<u32> {
+        let lm = target_model.output_weight();
+        let vocab = target_model.config.vocab_size;
+        self.draft_block_with_target(
+            target_gguf,
+            |tok, dst| target_model.embed_token_raw(target_gguf, tok, dst),
+            lm,
+            vocab,
+            anchor_tok,
+            start_pos,
+            draft_block_size,
+            p_min,
+        )
+    }
+
+    /// Generate up to `draft_block_size - 1` speculative draft tokens for an `Lfm3Model` target.
+    pub fn draft_block_lfm3(
+        &mut self,
+        target_gguf: &GgufFile,
+        target_model: &crate::lfm3::Lfm3Model,
+        anchor_tok: u32,
+        start_pos: usize,
+        draft_block_size: usize,
+        p_min: f32,
+    ) -> Vec<u32> {
+        let lm = target_model.output_weight();
+        let vocab = target_model.config.vocab_size;
+        self.draft_block_with_target(
+            target_gguf,
+            |tok, dst| target_model.embed_token_raw(target_gguf, tok, dst),
+            lm,
+            vocab,
+            anchor_tok,
+            start_pos,
+            draft_block_size,
+            p_min,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn draft_block_with_target<F>(
+        &mut self,
+        target_gguf: &GgufFile,
+        mut embed_raw: F,
+        lm: MatrixRef,
+        vocab: usize,
+        anchor_tok: u32,
+        start_pos: usize,
+        draft_block_size: usize,
+        p_min: f32,
+    ) -> Vec<u32>
+    where
+        F: FnMut(u32, &mut [f32]),
+    {
         let cfg = &self.config;
         let b = draft_block_size.clamp(2, cfg.block_size);
         let n_embd = cfg.n_embd;
@@ -473,13 +526,9 @@ impl DFlashDrafter {
 
         // 1. Embed noise block [anchor_tok, MASK, MASK, ..., MASK] via target's raw `token_embd`
         // (no target `embd_rms_norm`, matching upstream `dflash.cpp`).
-        target_model.embed_token_raw(target_gguf, anchor_tok, &mut self.x_b[0..n_embd]);
+        embed_raw(anchor_tok, &mut self.x_b[0..n_embd]);
         if b > 1 {
-            target_model.embed_token_raw(
-                target_gguf,
-                cfg.mask_token_id,
-                &mut self.x_b[n_embd..2 * n_embd],
-            );
+            embed_raw(cfg.mask_token_id, &mut self.x_b[n_embd..2 * n_embd]);
             for t in 2..b {
                 self.x_b.copy_within(n_embd..2 * n_embd, t * n_embd);
             }
@@ -782,8 +831,6 @@ impl DFlashDrafter {
         // 4. Project masked positions through target's `lm_head` ONCE (batched!)
         // Per `dflash.cpp`: only apply logit_scale/softcap if DFlash's own GGUF specifies them
         // (applying target's 0.1961 scale would shrink unary 5.1x relative to selector scores!).
-        let lm = target_model.output_weight();
-        let vocab = target_model.config.vocab_size;
         self.draft_logits.resize(n_draft * vocab, 0.0);
         matmat(
             lm.ggml_type,

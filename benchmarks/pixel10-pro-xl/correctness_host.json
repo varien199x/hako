@@ -1,0 +1,47 @@
+{
+  "timestamp_utc": "2026-12-26T22:54:30Z",
+  "checks": {
+    "lfm3-1.7b": {
+      "file": "LFM3-1.7B-QAD-Q4_0.gguf",
+      "thread_determinism_1_4_8": true,
+      "output_4t": "Time complexity of binary search on a sorted array of n elements is O(log n).",
+      "disk_kv_restored_tokens": 24,
+      "disk_kv_exact_match": true
+    },
+    "qwen3-4b-instruct-2507": {
+      "file": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "thread_determinism_1_4_8": true,
+      "output_4t": "O(log n)",
+      "disk_kv_restored_tokens": 23,
+      "disk_kv_exact_match": true
+    },
+    "minicpm5-15b": {
+      "file": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+      "thread_determinism_1_4_8": true,
+      "output_4t": "Binary search on a sorted array of n elements runs in O(log n) time.",
+      "disk_kv_restored_tokens": 24,
+      "disk_kv_exact_match": true
+    },
+    "lfm3_dflash2_lossless": {
+      "exact_match": true,
+      "speculative_mode": "DFlash-2",
+      "acceptance_pct": 48.0,
+      "avg_tok_per_step": 3.4
+    },
+    "minicpm5_thinking_modes": {
+      "passed": true,
+      "direct_output": "Binary search on a sorted array of n elements runs in O(log n) time.",
+      "thinking_output": "The user asks for the time complexity of binary search on a sorted array of n elements in one concise sentence. Answer: O(log n).\n</think>\n\nBinary search on a sorted array of n elements runs in O(log n) time.",
+      "direct_ttvat_ms": 1709.9928,
+      "thinking_ttvat_ms": 1675.0852
+    },
+    "qwen3_2507_vs_orig": {
+      "passed": true,
+      "qwen3_2507_ttvat_ms": 946.4796,
+      "qwen3_orig_ttvat_ms": 10282.7115,
+      "qwen3_2507_output": "O(log n)",
+      "qwen3_orig_output": "<think>\nOkay, the user is asking for the time complexity of binary search on a sorted array of n elements. Let me recall. Binary search works by repeatedly dividing the search interval in half. Each iteration reduces the search space by half. The number of times you can divide n by 2 until you get to 1 is log base 2 of n. So the time complexity is O(log n). But wait, I should make sure there's no catch here. The array has to be sorted, which is a prerequisite, but the question already states that it's a sorted array. So the answer is O(log n) time complexity. Let me check if there's any other factor. No, the binary search algorithm's time complexity is indeed logarithmic in the number of elements. So the answer is correct.\n</think>\n\nThe time complexity of binary search on a sorted array of n elements is O(log n)."
+    }
+  },
+  "all_passed": true
+}

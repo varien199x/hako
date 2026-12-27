@@ -1,0 +1,2293 @@
+{
+  "model_id": "minicpm5-15b",
+  "remote_model": "/data/local/tmp/hako_bench/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+  "threads": 4,
+  "env_vars": {},
+  "no_prefetch": false,
+  "timestamp_utc": "2026-12-27T01:00:06Z",
+  "device_info": {
+    "serial": "adb-59290DLCQ001DP-mtzVN2._adb-tls-connect._tcp",
+    "cpus": {
+      "cpu0": {
+        "max_khz": 2246000,
+        "cur_khz": 729000
+      },
+      "cpu1": {
+        "max_khz": 2246000,
+        "cur_khz": 2246000
+      },
+      "cpu2": {
+        "max_khz": 3052000,
+        "cur_khz": 921000
+      },
+      "cpu3": {
+        "max_khz": 3052000,
+        "cur_khz": 400000
+      },
+      "cpu4": {
+        "max_khz": 3052000,
+        "cur_khz": 400000
+      },
+      "cpu5": {
+        "max_khz": 3052000,
+        "cur_khz": 400000
+      },
+      "cpu6": {
+        "max_khz": 3052000,
+        "cur_khz": 400000
+      },
+      "cpu7": {
+        "max_khz": 3782000,
+        "cur_khz": 883000
+      }
+    },
+    "model": "Pixel 10 Pro XL",
+    "device": "mustang",
+    "hardware": "mustang",
+    "soc": "Tensor G5",
+    "android": "17",
+    "sdk": "37",
+    "build": "CP4A.261205.008.B3",
+    "kernel": "Linux localhost 6.12.81-android16-6-ge0dafbce8d5c-ab16588451-4k #1 SMP PREEMPT Tue Oct 13 08:02:15 UTC 2026 aarch64 Toybox",
+    "memtotal": "15925732",
+    "memavail": "7381544",
+    "features": "fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 sve asimdfhm dit uscat ilrcpc flagm sb paca pacg dcpodp sve2 sveaes svepmull svebitperm svesha3 svesm4 flagm2 frint svei8mm svebf16 i8mm bf16 dgh bti ecv afp wfxt",
+    "ncores": "8",
+    "df_data": "/dev/block/dm-80 239543380 164307488  75104820  69% /data/user/0",
+    "gpu": "------------RE GLES (Ganesh)------------"
+  },
+  "workloads": {
+    "A": {
+      "summary": {
+        "count": 3,
+        "prompt_tokens": 52,
+        "generated_tokens_median": 79,
+        "ttft_ms": {
+          "median": 2652.084,
+          "min": 1286.519,
+          "max": 2828.355
+        },
+        "ttvat_ms": {
+          "median": 2652.084,
+          "min": 1286.519,
+          "max": 2828.355
+        },
+        "prefill_tps": {
+          "median": 11.813,
+          "min": 10.562,
+          "max": 21.787
+        },
+        "decode_tps": {
+          "median": 8.097,
+          "min": 6.639,
+          "max": 13.556
+        },
+        "total_ms": {
+          "median": 12531.854,
+          "min": 7123.434,
+          "max": 14464.96
+        },
+        "kv_cache_bytes": 31195136,
+        "speculative_mode": null,
+        "speculative_acceptance_pct": null,
+        "avg_tok_per_step": null
+      },
+      "fresh_process_load_ms": 299.956588,
+      "warm_process_load_ms": 731.95685,
+      "raw": {
+        "wall_seconds": 82.36,
+        "bench_output": {
+          "device": {
+            "arch": "aarch64",
+            "available_ram_bytes": 7391002624,
+            "cpu_brand": "aarch64 CPU",
+            "logical_cores": 6,
+            "os": "android",
+            "physical_cores": 6,
+            "recommended_threads": 5,
+            "simd_isa": "ARMv9.2 i8mm+DotProd",
+            "tier": "High",
+            "total_ram_bytes": 16307949568
+          },
+          "mode": "real_prompt",
+          "model": {
+            "architecture": "minicpm5_moe",
+            "block_count": 28,
+            "context_length": 524288,
+            "embedding_length": 2048,
+            "file_name": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+            "file_size_bytes": 9115883936,
+            "gguf_version": 3,
+            "head_count": 32,
+            "head_count_kv": 2,
+            "load_time_ms": 299.956588,
+            "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+            "parameter_count": 15002556640,
+            "path": "/data/local/tmp/hako_bench/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+            "quantization": "Q4_K",
+            "tensor_count": 418,
+            "vocab_size": 130560
+          },
+          "restored_disk_kv_tokens": 0,
+          "runs": [
+            {
+              "architecture": "minicpm5_moe",
+              "avg_tok_per_step": null,
+              "cached_prefix_tokens": 24,
+              "decode_ms": 9632.833861000001,
+              "decode_tps": 8.097305644997668,
+              "evaluated_prompt_tokens": 28,
+              "file_size_bytes": 9115883936,
+              "generated_tokens": 79,
+              "kv_cache_bytes": 31195136,
+              "kv_quant": "Q8_0",
+              "load_time_ms": 299.956588,
+              "max_ctx": 2048,
+              "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+              "output_text": "A B-tree keeps data sorted and allows range queries efficiently, while a hash table only supports exact-match lookups. B-tree nodes are disk-friendly, storing many keys per node to minimize disk I/O, whereas hash tables typically require in-memory structures and can degrade with collisions. Because B-trees maintain order, they support operations like `BETWEEN` and sorting, which hash tables cannot perform.",
+              "prefill_ms": 2370.209246,
+              "prefill_tps": 11.81330300151905,
+              "prompt_tokens": 52,
+              "quantization": "Q4_K",
+              "speculative_acceptance_pct": null,
+              "speculative_mode": null,
+              "stopped_by_eos": true,
+              "threads": 4,
+              "total_ms": 12531.854072,
+              "ttft_ms": 2828.355029,
+              "ttvat_ms": 2828.355029
+            },
+            {
+              "architecture": "minicpm5_moe",
+              "avg_tok_per_step": null,
+              "cached_prefix_tokens": 24,
+              "decode_ms": 11748.265295000001,
+              "decode_tps": 6.639278058625079,
+              "evaluated_prompt_tokens": 28,
+              "file_size_bytes": 9115883936,
+              "generated_tokens": 79,
+              "kv_cache_bytes": 31195136,
+              "kv_quant": "Q8_0",
+              "load_time_ms": 299.956588,
+              "max_ctx": 2048,
+              "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+              "output_text": "A B-tree keeps data sorted and allows range queries efficiently, while a hash table only supports exact-match lookups. B-tree nodes are disk-friendly, storing many keys per node to minimize disk I/O, whereas hash tables typically require in-memory structures and can degrade with collisions. Because B-trees maintain order, they support operations like `BETWEEN` and sorting, which hash tables cannot perform.",
+              "prefill_ms": 2650.923518,
+              "prefill_tps": 10.562356782410951,
+              "prompt_tokens": 52,
+              "quantization": "Q4_K",
+              "speculative_acceptance_pct": null,
+              "speculative_mode": null,
+              "stopped_by_eos": true,
+              "threads": 4,
+              "total_ms": 14464.960454,
+              "ttft_ms": 2652.084195,
+              "ttvat_ms": 2652.084195
+            },
+            {
+              "architecture": "minicpm5_moe",
+              "avg_tok_per_step": null,
+              "cached_prefix_tokens": 24,
+              "decode_ms": 5753.926983,
+              "decode_tps": 13.55595930057008,
+              "evaluated_prompt_tokens": 28,
+              "file_size_bytes": 9115883936,
+              "generated_tokens": 79,
+              "kv_cache_bytes": 31195136,
+              "kv_quant": "Q8_0",
+              "load_time_ms": 299.956588,
+              "max_ctx": 2048,
+              "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+              "output_text": "A B-tree keeps data sorted and allows range queries efficiently, while a hash table only supports exact-match lookups. B-tree nodes are disk-friendly, storing many keys per node to minimize disk I/O, whereas hash tables typically require in-memory structures and can degrade with collisions. Because B-trees maintain order, they support operations like `BETWEEN` and sorting, which hash tables cannot perform.",
+              "prefill_ms": 1285.141981,
+              "prefill_tps": 21.787475947375498,
+              "prompt_tokens": 52,
+              "quantization": "Q4_K",
+              "speculative_acceptance_pct": null,
+              "speculative_mode": null,
+              "stopped_by_eos": true,
+              "threads": 4,
+              "total_ms": 7123.43438,
+              "ttft_ms": 1286.518803,
+              "ttvat_ms": 1286.518803
+            }
+          ]
+        },
+        "stderr": "[warmup 1] ttft=13507ms decode=7.26 tok/s\n[rep 1] prompt=52 cached=24 gen=79 prefill=11.81 tok/s ttft=2828.4ms ttvat=Some(2828.4)ms decode=8.10 tok/s\n[rep 2] prompt=52 cached=24 gen=79 prefill=10.56 tok/s ttft=2652.1ms ttvat=Some(2652.1)ms decode=6.64 tok/s\n[rep 3] prompt=52 cached=24 gen=79 prefill=21.79 tok/s ttft=1286.5ms ttvat=Some(1286.5)ms decode=13.56 tok/s",
+        "memory": {
+          "sample_count": 36,
+          "pss": {
+            "peak_kb": 7444262,
+            "median_kb": 7365591,
+            "last_kb": 13909
+          },
+          "private_dirty": {
+            "peak_kb": 36976,
+            "median_kb": 28162,
+            "last_kb": 9384
+          },
+          "vm_rss": {
+            "peak_kb": 7451068,
+            "median_kb": 7367412,
+            "last_kb": 7203572
+          },
+          "native_heap_vmdata": {
+            "peak_kb": 101620,
+            "median_kb": 101620,
+            "last_kb": 101620
+          },
+          "vm_hwm": {
+            "peak_kb": 7451292,
+            "median_kb": 7451292,
+            "last_kb": 7451292
+          },
+          "minor_faults_max": 229616,
+          "major_faults_max": 24252
+        },
+        "telemetry_pre": {
+          "ts": 1798333208.1659448,
+          "battery_level_pct": 22,
+          "battery_temp_c": 35.8,
+          "battery_status": "2",
+          "battery_current_ua": 1432031,
+          "battery_voltage_uv": 3853203,
+          "thermal_status": "1",
+          "thermal_skin_line": "",
+          "mem_available_kb": 7338164,
+          "page_cache_kb": 8029092,
+          "cpu_freqs_khz": [
+            729000,
+            422000,
+            400000,
+            400000,
+            400000,
+            400000,
+            400000,
+            883000
+          ],
+          "battery_power_mw": 5517.91
+        },
+        "telemetry_post": {
+          "ts": 1798333293.8473747,
+          "battery_level_pct": 23,
+          "battery_temp_c": 35.7,
+          "battery_status": "2",
+          "battery_current_ua": 919531,
+          "battery_voltage_uv": 3842343,
+          "thermal_status": "0",
+          "thermal_skin_line": "",
+          "mem_available_kb": 7462092,
+          "page_cache_kb": 8096416,
+          "cpu_freqs_khz": [
+            729000,
+            729000,
+            400000,
+            1075000,
+            400000,
+            400000,
+            1075000,
+            883000
+          ],
+          "battery_power_mw": 3533.15
+        },
+        "telemetry_trace": []
+      },
+      "warm_load_raw": {
+        "wall_seconds": 22.86,
+        "bench_output": {
+          "device": {
+            "arch": "aarch64",
+            "available_ram_bytes": 7617753088,
+            "cpu_brand": "aarch64 CPU",
+            "logical_cores": 6,
+            "os": "android",
+            "physical_cores": 6,
+            "recommended_threads": 5,
+            "simd_isa": "ARMv9.2 i8mm+DotProd",
+            "tier": "High",
+            "total_ram_bytes": 16307949568
+          },
+          "mode": "real_prompt",
+          "model": {
+            "architecture": "minicpm5_moe",
+            "block_count": 28,
+            "context_length": 524288,
+            "embedding_length": 2048,
+            "file_name": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+            "file_size_bytes": 9115883936,
+            "gguf_version": 3,
+            "head_count": 32,
+            "head_count_kv": 2,
+            "load_time_ms": 731.95685,
+            "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+            "parameter_count": 15002556640,
+            "path": "/data/local/tmp/hako_bench/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+            "quantization": "Q4_K",
+            "tensor_count": 418,
+            "vocab_size": 130560
+          },
+          "restored_disk_kv_tokens": 0,
+          "runs": [
+            {
+              "architecture": "minicpm5_moe",
+              "avg_tok_per_step": null,
+              "cached_prefix_tokens": 0,
+              "decode_ms": 1018.7016930000009,
+              "decode_tps": 6.871491475964391,
+              "evaluated_prompt_tokens": 52,
+              "file_size_bytes": 9115883936,
+              "generated_tokens": 8,
+              "kv_cache_bytes": 31195136,
+              "kv_quant": "Q8_0",
+              "load_time_ms": 731.95685,
+              "max_ctx": 2048,
+              "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+              "output_text": "A B-tree keeps data sorted and allows",
+              "prefill_ms": 15210.913762,
+              "prefill_tps": 3.4185980417499127,
+              "prompt_tokens": 52,
+              "quantization": "Q4_K",
+              "speculative_acceptance_pct": null,
+              "speculative_mode": null,
+              "stopped_by_eos": false,
+              "threads": 4,
+              "total_ms": 16231.102747,
+              "ttft_ms": 15212.398475,
+              "ttvat_ms": 15212.398475
+            }
+          ]
+        },
+        "stderr": "[rep 1] prompt=52 cached=0 gen=8 prefill=3.42 tok/s ttft=15212.4ms ttvat=Some(15212.4)ms decode=6.87 tok/s",
+        "memory": {
+          "sample_count": 14,
+          "pss": {
+            "peak_kb": 7140622,
+            "median_kb": 3001845,
+            "last_kb": 74203
+          },
+          "private_dirty": {
+            "peak_kb": 47292,
+            "median_kb": 39570,
+            "last_kb": 47292
+          },
+          "vm_rss": {
+            "peak_kb": 7147572,
+            "median_kb": 3416454,
+            "last_kb": 6305560
+          },
+          "native_heap_vmdata": {
+            "peak_kb": 101276,
+            "median_kb": 91796,
+            "last_kb": 101276
+          },
+          "vm_hwm": {
+            "peak_kb": 7333196,
+            "median_kb": 3416454,
+            "last_kb": 7333196
+          },
+          "minor_faults_max": 181869,
+          "major_faults_max": 7783
+        },
+        "telemetry_pre": {
+          "ts": 1798333297.6309338,
+          "battery_level_pct": 23,
+          "battery_temp_c": 35.7,
+          "battery_status": "2",
+          "battery_current_ua": 915625,
+          "battery_voltage_uv": 3841171,
+          "thermal_status": "0",
+          "thermal_skin_line": "",
+          "mem_available_kb": 7457572,
+          "page_cache_kb": 8097468,
+          "cpu_freqs_khz": [
+            729000,
+            729000,
+            400000,
+            400000,
+            1075000,
+            1075000,
+            400000,
+            883000
+          ],
+          "battery_power_mw": 3517.07
+        },
+        "telemetry_post": {
+          "ts": 1798333323.0436537,
+          "battery_level_pct": 23,
+          "battery_temp_c": 35.7,
+          "battery_status": "2",
+          "battery_current_ua": 914843,
+          "battery_voltage_uv": 3838281,
+          "thermal_status": "0",
+          "thermal_skin_line": "",
+          "mem_available_kb": 7532792,
+          "page_cache_kb": 8109016,
+          "cpu_freqs_khz": [
+            422000,
+            729000,
+            400000,
+            400000,
+            400000,
+            400000,
+            400000,
+            883000
+          ],
+          "battery_power_mw": 3511.42
+        },
+        "telemetry_trace": []
+      }
+    },
+    "B": {
+      "summary": {
+        "count": 3,
+        "prompt_tokens": 762,
+        "generated_tokens_median": 256,
+        "ttft_ms": {
+          "median": 80263.19,
+          "min": 71772.732,
+          "max": 80732.788
+        },
+        "ttvat_ms": {
+          "median": 80263.19,
+          "min": 71772.732,
+          "max": 80732.788
+        },
+        "prefill_tps": {
+          "median": 9.196,
+          "min": 9.142,
+          "max": 10.284
+        },
+        "decode_tps": {
+          "median": 4.056,
+          "min": 3.396,
+          "max": 7.187
+        },
+        "total_ms": {
+          "median": 143602.318,
+          "min": 115745.788,
+          "max": 146866.889
+        },
+        "kv_cache_bytes": 31195136,
+        "speculative_mode": null,
+        "speculative_acceptance_pct": null,
+        "avg_tok_per_step": null
+      },
+      "raw": {
+        "wall_seconds": 703.188,
+        "bench_output": {
+          "device": {
+            "arch": "aarch64",
+            "available_ram_bytes": 7681097728,
+            "cpu_brand": "aarch64 CPU",
+            "logical_cores": 6,
+            "os": "android",
+            "physical_cores": 6,
+            "recommended_threads": 5,
+            "simd_isa": "ARMv9.2 i8mm+DotProd",
+            "tier": "High",
+            "total_ram_bytes": 16307949568
+          },
+          "mode": "real_prompt",
+          "model": {
+            "architecture": "minicpm5_moe",
+            "block_count": 28,
+            "context_length": 524288,
+            "embedding_length": 2048,
+            "file_name": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+            "file_size_bytes": 9115883936,
+            "gguf_version": 3,
+            "head_count": 32,
+            "head_count_kv": 2,
+            "load_time_ms": 315.287917,
+            "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+            "parameter_count": 15002556640,
+            "path": "/data/local/tmp/hako_bench/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+            "quantization": "Q4_K",
+            "tensor_count": 418,
+            "vocab_size": 130560
+          },
+          "restored_disk_kv_tokens": 0,
+          "runs": [
+            {
+              "architecture": "minicpm5_moe",
+              "avg_tok_per_step": null,
+              "cached_prefix_tokens": 24,
+              "decode_ms": 75093.464328,
+              "decode_tps": 3.3957682240652534,
+              "evaluated_prompt_tokens": 738,
+              "file_size_bytes": 9115883936,
+              "generated_tokens": 256,
+              "kv_cache_bytes": 31195136,
+              "kv_quant": "Q8_0",
+              "load_time_ms": 315.287917,
+              "max_ctx": 2048,
+              "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+              "output_text": "# Engineering Summary: Mobile GGUF Inference Engine (ARM64)\n\n## 1. Top Three Memory-Bandwidth Bottlenecks During Single-Token Decode\n\n1. **KV cache traffic on attention reads.** The KV cache is stored in Q8_0 blocks, which halves storage size but still requires reading the full K/V for every query token. For a single decode step, this is O(sequence_length \u00d7 heads \u00d7 dim \u00d7 bytes_per_element) of DRAM traffic per step \u2014 the dominant cost once the model weights are already resident in the mmap window. Because Q8_0 trades precision for bandwidth, you pay ~1 byte/element vs. FP16's 2, but you still stream the whole block; there's no compression at read time, so bandwidth, not compute, bounds the step.\n\n2. **Weight/matrix-traffic for the projection and MLP matmuls.** The mmap reader must page in the quantized weight tensors (Q4/Q5/GEMM formats) for each linear layer on every decode step. Unlike prefill, decode re-uses the same weights many times but still re-reads them from pageable mmap pages unless they're pinned in RAM. Weight bandwidth is the second-largest consumer after KV",
+              "prefill_ms": 71765.341539,
+              "prefill_tps": 10.283515471029185,
+              "prompt_tokens": 762,
+              "quantization": "Q4_K",
+              "speculative_acceptance_pct": null,
+              "speculative_mode": null,
+              "stopped_by_eos": false,
+              "threads": 4,
+              "total_ms": 146866.888523,
+              "ttft_ms": 71772.732086,
+              "ttvat_ms": 71772.732086
+            },
+            {
+              "architecture": "minicpm5_moe",
+              "avg_tok_per_step": null,
+              "cached_prefix_tokens": 24,
+              "decode_ms": 62867.31713200001,
+              "decode_tps": 4.0561616374464755,
+              "evaluated_prompt_tokens": 738,
+              "file_size_bytes": 9115883936,
+              "generated_tokens": 256,
+              "kv_cache_bytes": 31195136,
+              "kv_quant": "Q8_0",
+              "load_time_ms": 315.287917,
+              "max_ctx": 2048,
+              "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+              "output_text": "# Engineering Summary: Mobile GGUF Inference Engine (ARM64)\n\n## 1. Top Three Memory-Bandwidth Bottlenecks During Single-Token Decode\n\n1. **KV cache traffic on attention reads.** The KV cache is stored in Q8_0 blocks, which halves storage size but still requires reading the full K/V for every query token. For a single decode step, this is O(sequence_length \u00d7 heads \u00d7 dim \u00d7 bytes_per_element) of DRAM traffic per step \u2014 the dominant cost once the model weights are already resident in the mmap window. Because Q8_0 trades precision for bandwidth, you pay ~1 byte/element vs. FP16's 2, but you still stream the whole block; there's no compression at read time, so bandwidth, not compute, bounds the step.\n\n2. **Weight/matrix-traffic for the projection and MLP matmuls.** The mmap reader must page in the quantized weight tensors (Q4/Q5/GEMM formats) for each linear layer on every decode step. Unlike prefill, decode re-uses the same weights many times but still re-reads them from pageable mmap pages unless they're pinned in RAM. Weight bandwidth is the second-largest consumer after KV",
+              "prefill_ms": 80726.977171,
+              "prefill_tps": 9.141925362035181,
+              "prompt_tokens": 762,
+              "quantization": "Q4_K",
+              "speculative_acceptance_pct": null,
+              "speculative_mode": null,
+              "stopped_by_eos": false,
+              "threads": 4,
+              "total_ms": 143602.318338,
+              "ttft_ms": 80732.788212,
+              "ttvat_ms": 80732.788212
+            },
+            {
+              "architecture": "minicpm5_moe",
+              "avg_tok_per_step": null,
+              "cached_prefix_tokens": 24,
+              "decode_ms": 35482.028439,
+              "decode_tps": 7.186736813493933,
+              "evaluated_prompt_tokens": 738,
+              "file_size_bytes": 9115883936,
+              "generated_tokens": 256,
+              "kv_cache_bytes": 31195136,
+              "kv_quant": "Q8_0",
+              "load_time_ms": 315.287917,
+              "max_ctx": 2048,
+              "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+              "output_text": "# Engineering Summary: Mobile GGUF Inference Engine (ARM64)\n\n## 1. Top Three Memory-Bandwidth Bottlenecks During Single-Token Decode\n\n1. **KV cache traffic on attention reads.** The KV cache is stored in Q8_0 blocks, which halves storage size but still requires reading the full K/V for every query token. For a single decode step, this is O(sequence_length \u00d7 heads \u00d7 dim \u00d7 bytes_per_element) of DRAM traffic per step \u2014 the dominant cost once the model weights are already resident in the mmap window. Because Q8_0 trades precision for bandwidth, you pay ~1 byte/element vs. FP16's 2, but you still stream the whole block; there's no compression at read time, so bandwidth, not compute, bounds the step.\n\n2. **Weight/matrix-traffic for the projection and MLP matmuls.** The mmap reader must page in the quantized weight tensors (Q4/Q5/GEMM formats) for each linear layer on every decode step. Unlike prefill, decode re-uses the same weights many times but still re-reads them from pageable mmap pages unless they're pinned in RAM. Weight bandwidth is the second-largest consumer after KV",
+              "prefill_ms": 80256.033264,
+              "prefill_tps": 9.195570351357505,
+              "prompt_tokens": 762,
+              "quantization": "Q4_K",
+              "speculative_acceptance_pct": null,
+              "speculative_mode": null,
+              "stopped_by_eos": false,
+              "threads": 4,
+              "total_ms": 115745.78824,
+              "ttft_ms": 80263.189801,
+              "ttvat_ms": 80263.189801
+            }
+          ]
+        },
+        "stderr": "[warmup 1] ttft=75124ms decode=7.33 tok/s\n[rep 1] prompt=762 cached=24 gen=256 prefill=10.28 tok/s ttft=71772.7ms ttvat=Some(71772.7)ms decode=3.40 tok/s\n[rep 2] prompt=762 cached=24 gen=256 prefill=9.14 tok/s ttft=80732.8ms ttvat=Some(80732.8)ms decode=4.06 tok/s\n[rep 3] prompt=762 cached=24 gen=256 prefill=9.20 tok/s ttft=80263.2ms ttvat=Some(80263.2)ms decode=7.19 tok/s",
+        "memory": {
+          "sample_count": 276,
+          "pss": {
+            "peak_kb": 8021230,
+            "median_kb": 7691394,
+            "last_kb": 6904520
+          },
+          "private_dirty": {
+            "peak_kb": 53120,
+            "median_kb": 15544,
+            "last_kb": 15964
+          },
+          "vm_rss": {
+            "peak_kb": 8033672,
+            "median_kb": 7698588,
+            "last_kb": 6639972
+          },
+          "native_heap_vmdata": {
+            "peak_kb": 112228,
+            "median_kb": 101572,
+            "last_kb": 112228
+          },
+          "vm_hwm": {
+            "peak_kb": 8125056,
+            "median_kb": 8033548,
+            "last_kb": 8125056
+          },
+          "minor_faults_max": 883303,
+          "major_faults_max": 174625
+        },
+        "telemetry_pre": {
+          "ts": 1798333327.7611694,
+          "battery_level_pct": 23,
+          "battery_temp_c": 35.8,
+          "battery_status": "2",
+          "battery_current_ua": 1043750,
+          "battery_voltage_uv": 3838593,
+          "thermal_status": "0",
+          "thermal_skin_line": "",
+          "mem_available_kb": 7537320,
+          "page_cache_kb": 8109032,
+          "cpu_freqs_khz": [
+            729000,
+            729000,
+            1075000,
+            400000,
+            400000,
+            1075000,
+            400000,
+            883000
+          ],
+          "battery_power_mw": 4006.53
+        },
+        "telemetry_post": {
+          "ts": 1798334031.7651353,
+          "battery_level_pct": 27,
+          "battery_temp_c": 35.9,
+          "battery_status": "2",
+          "battery_current_ua": 903125,
+          "battery_voltage_uv": 3850000,
+          "thermal_status": "0",
+          "thermal_skin_line": "",
+          "mem_available_kb": 7458360,
+          "page_cache_kb": 8167292,
+          "cpu_freqs_khz": [
+            1036000,
+            1036000,
+            400000,
+            400000,
+            400000,
+            400000,
+            400000,
+            883000
+          ],
+          "battery_power_mw": 3477.03
+        },
+        "telemetry_trace": []
+      }
+    },
+    "F": {
+      "raw": {
+        "wall_seconds": 90.859,
+        "bench_output": {
+          "device": {
+            "arch": "aarch64",
+            "available_ram_bytes": 7558402048,
+            "cpu_brand": "aarch64 CPU",
+            "logical_cores": 6,
+            "os": "android",
+            "physical_cores": 6,
+            "recommended_threads": 5,
+            "simd_isa": "ARMv9.2 i8mm+DotProd",
+            "tier": "High",
+            "total_ram_bytes": 16307949568
+          },
+          "mode": "multiturn",
+          "model": {
+            "architecture": "minicpm5_moe",
+            "block_count": 28,
+            "context_length": 524288,
+            "embedding_length": 2048,
+            "file_name": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+            "file_size_bytes": 9115883936,
+            "gguf_version": 3,
+            "head_count": 32,
+            "head_count_kv": 2,
+            "load_time_ms": 394.95833400000004,
+            "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+            "parameter_count": 15002556640,
+            "path": "/data/local/tmp/hako_bench/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+            "quantization": "Q4_K",
+            "tensor_count": 418,
+            "vocab_size": 130560
+          },
+          "restored_disk_kv_tokens": 0,
+          "turns": [
+            {
+              "architecture": "minicpm5_moe",
+              "avg_tok_per_step": null,
+              "cached_prefix_tokens": 0,
+              "decode_ms": 2529.2890899999984,
+              "decode_tps": 8.698096270205323,
+              "evaluated_prompt_tokens": 73,
+              "file_size_bytes": 9115883936,
+              "generated_tokens": 23,
+              "kv_cache_bytes": 62390272,
+              "kv_quant": "Q8_0",
+              "load_time_ms": 394.95833400000004,
+              "max_ctx": 4096,
+              "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+              "output_text": "Confirmed: codename KESTREL-9, port 8443, max KV cache 4096 tokens.",
+              "prefill_ms": 14316.350219,
+              "prefill_tps": 5.099064976988183,
+              "prompt_tokens": 73,
+              "quantization": "Q4_K",
+              "speculative_acceptance_pct": null,
+              "speculative_mode": null,
+              "stopped_by_eos": true,
+              "threads": 4,
+              "total_ms": 16962.346315000003,
+              "ttft_ms": 14317.505975,
+              "ttvat_ms": 14317.505975
+            },
+            {
+              "architecture": "minicpm5_moe",
+              "avg_tok_per_step": null,
+              "cached_prefix_tokens": 96,
+              "decode_ms": 8711.600371,
+              "decode_tps": 8.035262984861268,
+              "evaluated_prompt_tokens": 37,
+              "file_size_bytes": 9115883936,
+              "generated_tokens": 71,
+              "kv_cache_bytes": 62390272,
+              "kv_quant": "Q8_0",
+              "load_time_ms": 394.95833400000004,
+              "max_ctx": 4096,
+              "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+              "output_text": "Q8_0 quantizes KV cache entries to 8 bits per element, cutting memory use by ~4x versus fp16, so the same 4096-token budget holds far more context length or batch size. That lets KESTREL-9 stay within its max KV cache of 4096 tokens while supporting larger sequences or higher throughput.",
+              "prefill_ms": 3578.2094039999997,
+              "prefill_tps": 10.340367435913207,
+              "prompt_tokens": 133,
+              "quantization": "Q4_K",
+              "speculative_acceptance_pct": null,
+              "speculative_mode": null,
+              "stopped_by_eos": true,
+              "threads": 4,
+              "total_ms": 12456.068343,
+              "ttft_ms": 3603.015966,
+              "ttvat_ms": 3603.015966
+            },
+            {
+              "architecture": "minicpm5_moe",
+              "avg_tok_per_step": null,
+              "cached_prefix_tokens": 166,
+              "decode_ms": 2686.477216,
+              "decode_tps": 6.327989643370941,
+              "evaluated_prompt_tokens": 71,
+              "file_size_bytes": 9115883936,
+              "generated_tokens": 18,
+              "kv_cache_bytes": 62390272,
+              "kv_quant": "Q8_0",
+              "load_time_ms": 394.95833400000004,
+              "max_ctx": 4096,
+              "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+              "output_text": "The codename is KESTREL-9 and the assigned port is 8443.",
+              "prefill_ms": 6999.814171999999,
+              "prefill_tps": 10.143126410984957,
+              "prompt_tokens": 237,
+              "quantization": "Q4_K",
+              "speculative_acceptance_pct": null,
+              "speculative_mode": null,
+              "stopped_by_eos": true,
+              "threads": 4,
+              "total_ms": 9856.597403,
+              "ttft_ms": 7006.443364,
+              "ttvat_ms": 7006.443364
+            },
+            {
+              "architecture": "minicpm5_moe",
+              "avg_tok_per_step": null,
+              "cached_prefix_tokens": 255,
+              "decode_ms": 20508.689885,
+              "decode_tps": 4.583422955200632,
+              "evaluated_prompt_tokens": 35,
+              "file_size_bytes": 9115883936,
+              "generated_tokens": 95,
+              "kv_cache_bytes": 62390272,
+              "kv_quant": "Q8_0",
+              "load_time_ms": 394.95833400000004,
+              "max_ctx": 4096,
+              "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+              "output_text": "Since I don't have the actual health-check endpoint or binary for this deployment, here's a generic one-liner you can adapt:\n\n```bash\ncurl -s -o /dev/null -w \"%{http_code}\" https://localhost:8443/health || echo \"health check failed\"\n```\n\nThis hits the health endpoint on port 8443 for codename KESTREL-9; replace the path/URL with whatever your service actually exposes.",
+              "prefill_ms": 4507.757582,
+              "prefill_tps": 7.764392686012901,
+              "prompt_tokens": 290,
+              "quantization": "Q4_K",
+              "speculative_acceptance_pct": null,
+              "speculative_mode": null,
+              "stopped_by_eos": true,
+              "threads": 4,
+              "total_ms": 25239.101972,
+              "ttft_ms": 4511.172425,
+              "ttvat_ms": 4511.172425
+            },
+            {
+              "architecture": "minicpm5_moe",
+              "avg_tok_per_step": null,
+              "cached_prefix_tokens": 298,
+              "decode_ms": 5977.466150000004,
+              "decode_tps": 5.018848998417161,
+              "evaluated_prompt_tokens": 130,
+              "file_size_bytes": 9115883936,
+              "generated_tokens": 31,
+              "kv_cache_bytes": 62390272,
+              "kv_quant": "Q8_0",
+              "load_time_ms": 394.95833400000004,
+              "max_ctx": 4096,
+              "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+              "output_text": "```json\n{\"codename\": \"KESTREL-9\", \"port\": 8443, \"max_kv\": 4096}\n```",
+              "prefill_ms": 18647.624519,
+              "prefill_tps": 6.971397341658368,
+              "prompt_tokens": 428,
+              "quantization": "Q4_K",
+              "speculative_acceptance_pct": null,
+              "speculative_mode": null,
+              "stopped_by_eos": true,
+              "threads": 4,
+              "total_ms": 24829.322909,
+              "ttft_ms": 18658.018086999997,
+              "ttvat_ms": 18658.018086999997
+            }
+          ]
+        },
+        "stderr": "[turn 1] prompt=73 cached=0 gen=23 prefill=5.1 tok/s decode=8.7 tok/s ttft=14318ms\n[turn 2] prompt=133 cached=96 gen=71 prefill=10.3 tok/s decode=8.0 tok/s ttft=3603ms\n[turn 3] prompt=237 cached=166 gen=18 prefill=10.1 tok/s decode=6.3 tok/s ttft=7006ms\n[turn 4] prompt=290 cached=255 gen=95 prefill=7.8 tok/s decode=4.6 tok/s ttft=4511ms\n[turn 5] prompt=428 cached=298 gen=31 prefill=7.0 tok/s decode=5.0 tok/s ttft=18658ms",
+        "memory": {
+          "sample_count": 56,
+          "pss": {
+            "peak_kb": 7426664,
+            "median_kb": 7010435,
+            "last_kb": 7426664
+          },
+          "private_dirty": {
+            "peak_kb": 47084,
+            "median_kb": 10898,
+            "last_kb": 18192
+          },
+          "vm_rss": {
+            "peak_kb": 7448696,
+            "median_kb": 7022840,
+            "last_kb": 7222912
+          },
+          "native_heap_vmdata": {
+            "peak_kb": 149356,
+            "median_kb": 136932,
+            "last_kb": 149356
+          },
+          "vm_hwm": {
+            "peak_kb": 7454708,
+            "median_kb": 7439168,
+            "last_kb": 7454708
+          },
+          "minor_faults_max": 482035,
+          "major_faults_max": 83886
+        },
+        "telemetry_pre": {
+          "ts": 1798334032.694633,
+          "battery_level_pct": 27,
+          "battery_temp_c": 35.9,
+          "battery_status": "2",
+          "battery_current_ua": 905468,
+          "battery_voltage_uv": 3850000,
+          "thermal_status": "0",
+          "thermal_skin_line": "",
+          "mem_available_kb": 7433404,
+          "page_cache_kb": 8233360,
+          "cpu_freqs_khz": [
+            1036000,
+            1036000,
+            400000,
+            400000,
+            400000,
+            400000,
+            400000,
+            883000
+          ],
+          "battery_power_mw": 3486.05
+        },
+        "telemetry_post": {
+          "ts": 1798334124.242846,
+          "battery_level_pct": 27,
+          "battery_temp_c": 36.3,
+          "battery_status": "2",
+          "battery_current_ua": 905468,
+          "battery_voltage_uv": 3850859,
+          "thermal_status": "1",
+          "thermal_skin_line": "",
+          "mem_available_kb": 7474408,
+          "page_cache_kb": 8139380,
+          "cpu_freqs_khz": [
+            422000,
+            1036000,
+            400000,
+            400000,
+            400000,
+            400000,
+            1401000,
+            883000
+          ],
+          "battery_power_mw": 3486.83
+        },
+        "telemetry_trace": []
+      }
+    },
+    "G": {
+      "restored_disk_kv_tokens": 580,
+      "save_ttft_ms": 61264.890203,
+      "restore_ttft_ms": 10305.910894,
+      "ttft_speedup_x": 5.94,
+      "output_exact_match": true,
+      "save_raw": {
+        "wall_seconds": 78.094,
+        "bench_output": {
+          "device": {
+            "arch": "aarch64",
+            "available_ram_bytes": 7573741568,
+            "cpu_brand": "aarch64 CPU",
+            "logical_cores": 6,
+            "os": "android",
+            "physical_cores": 6,
+            "recommended_threads": 5,
+            "simd_isa": "ARMv9.2 i8mm+DotProd",
+            "tier": "High",
+            "total_ram_bytes": 16307949568
+          },
+          "mode": "real_prompt",
+          "model": {
+            "architecture": "minicpm5_moe",
+            "block_count": 28,
+            "context_length": 524288,
+            "embedding_length": 2048,
+            "file_name": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+            "file_size_bytes": 9115883936,
+            "gguf_version": 3,
+            "head_count": 32,
+            "head_count_kv": 2,
+            "load_time_ms": 353.613047,
+            "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+            "parameter_count": 15002556640,
+            "path": "/data/local/tmp/hako_bench/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+            "quantization": "Q4_K",
+            "tensor_count": 418,
+            "vocab_size": 130560
+          },
+          "restored_disk_kv_tokens": 0,
+          "runs": [
+            {
+              "architecture": "minicpm5_moe",
+              "avg_tok_per_step": null,
+              "cached_prefix_tokens": 0,
+              "decode_ms": 15350.526729999998,
+              "decode_tps": 6.188712717872972,
+              "evaluated_prompt_tokens": 608,
+              "file_size_bytes": 9115883936,
+              "generated_tokens": 96,
+              "kv_cache_bytes": 31195136,
+              "kv_quant": "Q8_0",
+              "load_time_ms": 353.613047,
+              "max_ctx": 2048,
+              "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+              "output_text": "- **No allocator path in the hot loop:** `malloc`/`free` on Android can hit `dlmalloc` fragmentation, thread-local lock contention, or the ptrace/`MALLOC_CHECK_` path; pre-allocated scratch buffers remove that nondeterministic cost, so decode time is a fixed number of ALU/SIMD ops.\n- **Cache and alignment:** Pre-allocated, page-aligned scratch buffers avoid repeated `memalign",
+              "prefill_ms": 61261.343510000006,
+              "prefill_tps": 9.924692557562878,
+              "prompt_tokens": 608,
+              "quantization": "Q4_K",
+              "speculative_acceptance_pct": null,
+              "speculative_mode": null,
+              "stopped_by_eos": false,
+              "threads": 4,
+              "total_ms": 76615.87943300001,
+              "ttft_ms": 61264.890203,
+              "ttvat_ms": 61264.890203
+            }
+          ]
+        },
+        "stderr": "[rep 1] prompt=608 cached=0 gen=96 prefill=9.92 tok/s ttft=61264.9ms ttvat=Some(61264.9)ms decode=6.19 tok/s",
+        "memory": {
+          "sample_count": 43,
+          "pss": {
+            "peak_kb": 7766689,
+            "median_kb": 7287934,
+            "last_kb": 49241
+          },
+          "private_dirty": {
+            "peak_kb": 45140,
+            "median_kb": 11248,
+            "last_kb": 40852
+          },
+          "vm_rss": {
+            "peak_kb": 7773540,
+            "median_kb": 7326780,
+            "last_kb": 56940
+          },
+          "native_heap_vmdata": {
+            "peak_kb": 117636,
+            "median_kb": 100212,
+            "last_kb": 115852
+          },
+          "vm_hwm": {
+            "peak_kb": 7773540,
+            "median_kb": 7772820,
+            "last_kb": 7772820
+          },
+          "minor_faults_max": 331331,
+          "major_faults_max": 47756
+        },
+        "telemetry_pre": {
+          "ts": 1798334125.106514,
+          "battery_level_pct": 27,
+          "battery_temp_c": 36.3,
+          "battery_status": "2",
+          "battery_current_ua": 925000,
+          "battery_voltage_uv": 3850859,
+          "thermal_status": "1",
+          "thermal_skin_line": "",
+          "mem_available_kb": 7462732,
+          "page_cache_kb": 8152112,
+          "cpu_freqs_khz": [
+            729000,
+            729000,
+            921000,
+            400000,
+            1075000,
+            400000,
+            400000,
+            883000
+          ],
+          "battery_power_mw": 3562.04
+        },
+        "telemetry_post": {
+          "ts": 1798334204.387999,
+          "battery_level_pct": 28,
+          "battery_temp_c": 36.9,
+          "battery_status": "2",
+          "battery_current_ua": 918750,
+          "battery_voltage_uv": 3851875,
+          "thermal_status": "1",
+          "thermal_skin_line": "",
+          "mem_available_kb": 7724812,
+          "page_cache_kb": 8586504,
+          "cpu_freqs_khz": [
+            729000,
+            1363000,
+            400000,
+            400000,
+            400000,
+            400000,
+            400000,
+            533000
+          ],
+          "battery_power_mw": 3538.91
+        },
+        "telemetry_trace": []
+      },
+      "restore_raw": {
+        "wall_seconds": 27.328,
+        "bench_output": {
+          "device": {
+            "arch": "aarch64",
+            "available_ram_bytes": 8061272064,
+            "cpu_brand": "aarch64 CPU",
+            "logical_cores": 6,
+            "os": "android",
+            "physical_cores": 6,
+            "recommended_threads": 5,
+            "simd_isa": "ARMv9.2 i8mm+DotProd",
+            "tier": "High",
+            "total_ram_bytes": 16307949568
+          },
+          "mode": "real_prompt",
+          "model": {
+            "architecture": "minicpm5_moe",
+            "block_count": 28,
+            "context_length": 524288,
+            "embedding_length": 2048,
+            "file_name": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+            "file_size_bytes": 9115883936,
+            "gguf_version": 3,
+            "head_count": 32,
+            "head_count_kv": 2,
+            "load_time_ms": 421.783932,
+            "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+            "parameter_count": 15002556640,
+            "path": "/data/local/tmp/hako_bench/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+            "quantization": "Q4_K",
+            "tensor_count": 418,
+            "vocab_size": 130560
+          },
+          "restored_disk_kv_tokens": 580,
+          "runs": [
+            {
+              "architecture": "minicpm5_moe",
+              "avg_tok_per_step": null,
+              "cached_prefix_tokens": 580,
+              "decode_ms": 15669.574334,
+              "decode_tps": 6.062704574805714,
+              "evaluated_prompt_tokens": 28,
+              "file_size_bytes": 9115883936,
+              "generated_tokens": 96,
+              "kv_cache_bytes": 31195136,
+              "kv_quant": "Q8_0",
+              "load_time_ms": 421.783932,
+              "max_ctx": 2048,
+              "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+              "output_text": "- **No allocator path in the hot loop:** `malloc`/`free` on Android can hit `dlmalloc` fragmentation, thread-local lock contention, or the ptrace/`MALLOC_CHECK_` path; pre-allocated scratch buffers remove that nondeterministic cost, so decode time is a fixed number of ALU/SIMD ops.\n- **Cache and alignment:** Pre-allocated, page-aligned scratch buffers avoid repeated `memalign",
+              "prefill_ms": 10278.796623,
+              "prefill_tps": 2.7240542864080752,
+              "prompt_tokens": 608,
+              "quantization": "Q4_K",
+              "speculative_acceptance_pct": null,
+              "speculative_mode": null,
+              "stopped_by_eos": false,
+              "threads": 4,
+              "total_ms": 25975.559629,
+              "ttft_ms": 10305.910894,
+              "ttvat_ms": 10305.910894
+            }
+          ]
+        },
+        "stderr": "[rep 1] prompt=608 cached=580 gen=96 prefill=2.72 tok/s ttft=10305.9ms ttvat=Some(10305.9)ms decode=6.06 tok/s",
+        "memory": {
+          "sample_count": 17,
+          "pss": {
+            "peak_kb": 7392299,
+            "median_kb": 4121305,
+            "last_kb": 54082
+          },
+          "private_dirty": {
+            "peak_kb": 72592,
+            "median_kb": 56960,
+            "last_kb": 25412
+          },
+          "vm_rss": {
+            "peak_kb": 7362912,
+            "median_kb": 4172440,
+            "last_kb": 66152
+          },
+          "native_heap_vmdata": {
+            "peak_kb": 118404,
+            "median_kb": 102980,
+            "last_kb": 114580
+          },
+          "vm_hwm": {
+            "peak_kb": 7405884,
+            "median_kb": 4728500,
+            "last_kb": 7405884
+          },
+          "minor_faults_max": 178758,
+          "major_faults_max": 11369
+        },
+        "telemetry_pre": {
+          "ts": 1798334205.241795,
+          "battery_level_pct": 28,
+          "battery_temp_c": 36.9,
+          "battery_status": "2",
+          "battery_current_ua": 921093,
+          "battery_voltage_uv": 3851875,
+          "thermal_status": "1",
+          "thermal_skin_line": "",
+          "mem_available_kb": 7692536,
+          "page_cache_kb": 8319888,
+          "cpu_freqs_khz": [
+            1190000,
+            1190000,
+            400000,
+            400000,
+            400000,
+            400000,
+            400000,
+            533000
+          ],
+          "battery_power_mw": 3547.94
+        },
+        "telemetry_post": {
+          "ts": 1798334233.4759777,
+          "battery_level_pct": 28,
+          "battery_temp_c": 37.0,
+          "battery_status": "2",
+          "battery_current_ua": 928125,
+          "battery_voltage_uv": 3852265,
+          "thermal_status": "1",
+          "thermal_skin_line": "",
+          "mem_available_kb": 7916108,
+          "page_cache_kb": 8620080,
+          "cpu_freqs_khz": [
+            460000,
+            422000,
+            533000,
+            533000,
+            533000,
+            400000,
+            400000,
+            883000
+          ],
+          "battery_power_mw": 3575.38
+        },
+        "telemetry_trace": []
+      }
+    },
+    "E": {
+      "summary": {
+        "architecture": "minicpm5_moe",
+        "degradation_pct": 27.670839321519164,
+        "duration_sec": 304.474725102,
+        "initial_decode_tps": 10.317108806274199,
+        "intervals": [
+          {
+            "decode_tps": 10.317108806274199,
+            "elapsed_sec": 34.512967709,
+            "generated_tokens": 256,
+            "iteration": 1,
+            "prefill_tps": 13.276435888709367,
+            "ttft_ms": 9793.638966
+          },
+          {
+            "decode_tps": 10.827911086228843,
+            "elapsed_sec": 62.766192756,
+            "generated_tokens": 256,
+            "iteration": 2,
+            "prefill_tps": 23.256572384091466,
+            "ttft_ms": 4699.45417
+          },
+          {
+            "decode_tps": 9.018028881002433,
+            "elapsed_sec": 95.597045385,
+            "generated_tokens": 256,
+            "iteration": 3,
+            "prefill_tps": 23.308861588242554,
+            "ttft_ms": 4551.384899000001
+          },
+          {
+            "decode_tps": 6.820094522443701,
+            "elapsed_sec": 139.102836174,
+            "generated_tokens": 256,
+            "iteration": 4,
+            "prefill_tps": 17.348189508663836,
+            "ttft_ms": 6112.18925
+          },
+          {
+            "decode_tps": 6.839202856450374,
+            "elapsed_sec": 183.814133812,
+            "generated_tokens": 256,
+            "iteration": 5,
+            "prefill_tps": 14.299987965170601,
+            "ttft_ms": 7417.905917
+          },
+          {
+            "decode_tps": 7.623885980884597,
+            "elapsed_sec": 223.432142697,
+            "generated_tokens": 256,
+            "iteration": 6,
+            "prefill_tps": 17.197023191781206,
+            "ttft_ms": 6166.816801999999
+          },
+          {
+            "decode_tps": 7.686790553227509,
+            "elapsed_sec": 262.764608404,
+            "generated_tokens": 256,
+            "iteration": 7,
+            "prefill_tps": 17.237014538271435,
+            "ttft_ms": 6151.675708
+          },
+          {
+            "decode_tps": 7.237765858500012,
+            "elapsed_sec": 304.473187941,
+            "generated_tokens": 256,
+            "iteration": 8,
+            "prefill_tps": 16.382074988119264,
+            "ttft_ms": 6476.122765
+          }
+        ],
+        "max_decode_tps": 10.827911086228843,
+        "min_decode_tps": 6.820094522443701,
+        "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+        "stabilized_decode_tps": 7.462278205863761,
+        "total_generated_tokens": 2048
+      },
+      "raw": {
+        "wall_seconds": 305.922,
+        "bench_output": {
+          "device": {
+            "arch": "aarch64",
+            "available_ram_bytes": 8018825216,
+            "cpu_brand": "aarch64 CPU",
+            "logical_cores": 6,
+            "os": "android",
+            "physical_cores": 6,
+            "recommended_threads": 5,
+            "simd_isa": "ARMv9.2 i8mm+DotProd",
+            "tier": "High",
+            "total_ram_bytes": 16307949568
+          },
+          "mode": "sustained",
+          "model": {
+            "architecture": "minicpm5_moe",
+            "block_count": 28,
+            "context_length": 524288,
+            "embedding_length": 2048,
+            "file_name": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+            "file_size_bytes": 9115883936,
+            "gguf_version": 3,
+            "head_count": 32,
+            "head_count_kv": 2,
+            "load_time_ms": 256.90895800000004,
+            "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+            "parameter_count": 15002556640,
+            "path": "/data/local/tmp/hako_bench/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+            "quantization": "Q4_K",
+            "tensor_count": 418,
+            "vocab_size": 130560
+          },
+          "restored_disk_kv_tokens": 0,
+          "sustained": {
+            "architecture": "minicpm5_moe",
+            "degradation_pct": 27.670839321519164,
+            "duration_sec": 304.474725102,
+            "initial_decode_tps": 10.317108806274199,
+            "intervals": [
+              {
+                "decode_tps": 10.317108806274199,
+                "elapsed_sec": 34.512967709,
+                "generated_tokens": 256,
+                "iteration": 1,
+                "prefill_tps": 13.276435888709367,
+                "ttft_ms": 9793.638966
+              },
+              {
+                "decode_tps": 10.827911086228843,
+                "elapsed_sec": 62.766192756,
+                "generated_tokens": 256,
+                "iteration": 2,
+                "prefill_tps": 23.256572384091466,
+                "ttft_ms": 4699.45417
+              },
+              {
+                "decode_tps": 9.018028881002433,
+                "elapsed_sec": 95.597045385,
+                "generated_tokens": 256,
+                "iteration": 3,
+                "prefill_tps": 23.308861588242554,
+                "ttft_ms": 4551.384899000001
+              },
+              {
+                "decode_tps": 6.820094522443701,
+                "elapsed_sec": 139.102836174,
+                "generated_tokens": 256,
+                "iteration": 4,
+                "prefill_tps": 17.348189508663836,
+                "ttft_ms": 6112.18925
+              },
+              {
+                "decode_tps": 6.839202856450374,
+                "elapsed_sec": 183.814133812,
+                "generated_tokens": 256,
+                "iteration": 5,
+                "prefill_tps": 14.299987965170601,
+                "ttft_ms": 7417.905917
+              },
+              {
+                "decode_tps": 7.623885980884597,
+                "elapsed_sec": 223.432142697,
+                "generated_tokens": 256,
+                "iteration": 6,
+                "prefill_tps": 17.197023191781206,
+                "ttft_ms": 6166.816801999999
+              },
+              {
+                "decode_tps": 7.686790553227509,
+                "elapsed_sec": 262.764608404,
+                "generated_tokens": 256,
+                "iteration": 7,
+                "prefill_tps": 17.237014538271435,
+                "ttft_ms": 6151.675708
+              },
+              {
+                "decode_tps": 7.237765858500012,
+                "elapsed_sec": 304.473187941,
+                "generated_tokens": 256,
+                "iteration": 8,
+                "prefill_tps": 16.382074988119264,
+                "ttft_ms": 6476.122765
+              }
+            ],
+            "max_decode_tps": 10.827911086228843,
+            "min_decode_tps": 6.820094522443701,
+            "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+            "stabilized_decode_tps": 7.462278205863761,
+            "total_generated_tokens": 2048
+          }
+        },
+        "stderr": "[sustained  34.5s] iter=1 gen=256 decode=10.32 tok/s prefill=13.28 tok/s ttft=9794ms\n[sustained  62.8s] iter=2 gen=256 decode=10.83 tok/s prefill=23.26 tok/s ttft=4699ms\n[sustained  95.6s] iter=3 gen=256 decode=9.02 tok/s prefill=23.31 tok/s ttft=4551ms\n[sustained 139.1s] iter=4 gen=256 decode=6.82 tok/s prefill=17.35 tok/s ttft=6112ms\n[sustained 183.8s] iter=5 gen=256 decode=6.84 tok/s prefill=14.30 tok/s ttft=7418ms\n[sustained 223.4s] iter=6 gen=256 decode=7.62 tok/s prefill=17.20 tok/s ttft=6167ms\n[sustained 262.8s] iter=7 gen=256 decode=7.69 tok/s prefill=17.24 tok/s ttft=6152ms\n[sustained 304.5s] iter=8 gen=256 decode=7.24 tok/s prefill=16.38 tok/s ttft=6476ms",
+        "memory": {
+          "sample_count": 112,
+          "pss": {
+            "peak_kb": 8302172,
+            "median_kb": 8154923,
+            "last_kb": 24850
+          },
+          "private_dirty": {
+            "peak_kb": 51804,
+            "median_kb": 14462,
+            "last_kb": 19376
+          },
+          "vm_rss": {
+            "peak_kb": 8308636,
+            "median_kb": 8160184,
+            "last_kb": 33632
+          },
+          "native_heap_vmdata": {
+            "peak_kb": 134196,
+            "median_kb": 134196,
+            "last_kb": 131900
+          },
+          "vm_hwm": {
+            "peak_kb": 8309216,
+            "median_kb": 8309216,
+            "last_kb": 8309216
+          },
+          "minor_faults_max": 339081,
+          "major_faults_max": 48498
+        },
+        "telemetry_pre": {
+          "ts": 1798334335.8586621,
+          "battery_level_pct": 29,
+          "battery_temp_c": 36.3,
+          "battery_status": "2",
+          "battery_current_ua": 2095312,
+          "battery_voltage_uv": 3902187,
+          "thermal_status": "1",
+          "thermal_skin_line": "",
+          "mem_available_kb": 7784140,
+          "page_cache_kb": 8534776,
+          "cpu_freqs_khz": [
+            883000,
+            883000,
+            400000,
+            400000,
+            400000,
+            400000,
+            400000,
+            883000
+          ],
+          "battery_power_mw": 8176.3
+        },
+        "telemetry_post": {
+          "ts": 1798334643.0287387,
+          "battery_level_pct": 30,
+          "battery_temp_c": 37.7,
+          "battery_status": "2",
+          "battery_current_ua": 918750,
+          "battery_voltage_uv": 3860781,
+          "thermal_status": "1",
+          "thermal_skin_line": "",
+          "mem_available_kb": 8035300,
+          "page_cache_kb": 8902436,
+          "cpu_freqs_khz": [
+            422000,
+            729000,
+            400000,
+            400000,
+            400000,
+            400000,
+            400000,
+            533000
+          ],
+          "battery_power_mw": 3547.09
+        },
+        "telemetry_trace": [
+          {
+            "ts": 1798334336.584893,
+            "battery_level_pct": 29,
+            "battery_temp_c": 36.3,
+            "battery_status": "2",
+            "battery_current_ua": 2113281,
+            "battery_voltage_uv": 3902578,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 7834424,
+            "page_cache_kb": 8389896,
+            "cpu_freqs_khz": [
+              729000,
+              422000,
+              3052000,
+              2188000,
+              2092000,
+              1267000,
+              1075000,
+              883000
+            ],
+            "battery_power_mw": 8247.24
+          },
+          {
+            "ts": 1798334352.7809079,
+            "battery_level_pct": 29,
+            "battery_temp_c": 36.2,
+            "battery_status": "2",
+            "battery_current_ua": 1939062,
+            "battery_voltage_uv": 3891640,
+            "thermal_status": "0",
+            "thermal_skin_line": "",
+            "mem_available_kb": 7899196,
+            "page_cache_kb": 8793656,
+            "cpu_freqs_khz": [
+              1190000,
+              729000,
+              400000,
+              2688000,
+              400000,
+              3052000,
+              3052000,
+              3168000
+            ],
+            "battery_power_mw": 7546.13
+          },
+          {
+            "ts": 1798334368.6031156,
+            "battery_level_pct": 29,
+            "battery_temp_c": 36.2,
+            "battery_status": "2",
+            "battery_current_ua": 1594531,
+            "battery_voltage_uv": 3888281,
+            "thermal_status": "0",
+            "thermal_skin_line": "",
+            "mem_available_kb": 7933228,
+            "page_cache_kb": 8878448,
+            "cpu_freqs_khz": [
+              729000,
+              1555000,
+              3052000,
+              3052000,
+              3052000,
+              3052000,
+              3052000,
+              2457000
+            ],
+            "battery_power_mw": 6199.98
+          },
+          {
+            "ts": 1798334384.2712314,
+            "battery_level_pct": 29,
+            "battery_temp_c": 36.5,
+            "battery_status": "2",
+            "battery_current_ua": 1333593,
+            "battery_voltage_uv": 3880468,
+            "thermal_status": "0",
+            "thermal_skin_line": "",
+            "mem_available_kb": 8035020,
+            "page_cache_kb": 8882692,
+            "cpu_freqs_khz": [
+              1190000,
+              1632000,
+              2841000,
+              2841000,
+              2841000,
+              2841000,
+              2841000,
+              1920000
+            ],
+            "battery_power_mw": 5174.96
+          },
+          {
+            "ts": 1798334399.954468,
+            "battery_level_pct": 29,
+            "battery_temp_c": 36.7,
+            "battery_status": "2",
+            "battery_current_ua": 1006250,
+            "battery_voltage_uv": 3869296,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 8011244,
+            "page_cache_kb": 8906728,
+            "cpu_freqs_khz": [
+              883000,
+              1459000,
+              2284000,
+              2534000,
+              2534000,
+              2534000,
+              2534000,
+              2937000
+            ],
+            "battery_power_mw": 3893.48
+          },
+          {
+            "ts": 1798334416.4337494,
+            "battery_level_pct": 29,
+            "battery_temp_c": 36.8,
+            "battery_status": "2",
+            "battery_current_ua": 947656,
+            "battery_voltage_uv": 3860937,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 8021592,
+            "page_cache_kb": 8704568,
+            "cpu_freqs_khz": [
+              1363000,
+              1286000,
+              2284000,
+              2284000,
+              2284000,
+              2284000,
+              1939000,
+              2707000
+            ],
+            "battery_power_mw": 3658.84
+          },
+          {
+            "ts": 1798334432.5186946,
+            "battery_level_pct": 29,
+            "battery_temp_c": 37.2,
+            "battery_status": "2",
+            "battery_current_ua": 921093,
+            "battery_voltage_uv": 3859609,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 8025244,
+            "page_cache_kb": 8883748,
+            "cpu_freqs_khz": [
+              1190000,
+              422000,
+              1862000,
+              1939000,
+              1939000,
+              1939000,
+              1939000,
+              1920000
+            ],
+            "battery_power_mw": 3555.06
+          },
+          {
+            "ts": 1798334448.8106847,
+            "battery_level_pct": 30,
+            "battery_temp_c": 37.4,
+            "battery_status": "2",
+            "battery_current_ua": 928906,
+            "battery_voltage_uv": 3859062,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 7978684,
+            "page_cache_kb": 8805764,
+            "cpu_freqs_khz": [
+              1190000,
+              883000,
+              1785000,
+              1785000,
+              1785000,
+              1862000,
+              1862000,
+              2073000
+            ],
+            "battery_power_mw": 3584.71
+          },
+          {
+            "ts": 1798334465.25526,
+            "battery_level_pct": 30,
+            "battery_temp_c": 37.4,
+            "battery_status": "2",
+            "battery_current_ua": 913281,
+            "battery_voltage_uv": 3858984,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 8007248,
+            "page_cache_kb": 8702792,
+            "cpu_freqs_khz": [
+              1190000,
+              1190000,
+              1785000,
+              1785000,
+              1785000,
+              1785000,
+              1785000,
+              1920000
+            ],
+            "battery_power_mw": 3524.34
+          },
+          {
+            "ts": 1798334481.350801,
+            "battery_level_pct": 30,
+            "battery_temp_c": 37.4,
+            "battery_status": "2",
+            "battery_current_ua": 1000000,
+            "battery_voltage_uv": 3859062,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 8013380,
+            "page_cache_kb": 8872144,
+            "cpu_freqs_khz": [
+              1363000,
+              883000,
+              1862000,
+              1862000,
+              1862000,
+              1785000,
+              1785000,
+              1920000
+            ],
+            "battery_power_mw": 3859.06
+          },
+          {
+            "ts": 1798334497.7057378,
+            "battery_level_pct": 30,
+            "battery_temp_c": 37.6,
+            "battery_status": "2",
+            "battery_current_ua": 898437,
+            "battery_voltage_uv": 3859140,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 8048116,
+            "page_cache_kb": 8802468,
+            "cpu_freqs_khz": [
+              883000,
+              422000,
+              1785000,
+              400000,
+              1785000,
+              1536000,
+              921000,
+              1920000
+            ],
+            "battery_power_mw": 3467.19
+          },
+          {
+            "ts": 1798334513.8171296,
+            "battery_level_pct": 30,
+            "battery_temp_c": 37.6,
+            "battery_status": "2",
+            "battery_current_ua": 927343,
+            "battery_voltage_uv": 3859296,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 8058108,
+            "page_cache_kb": 8795460,
+            "cpu_freqs_khz": [
+              729000,
+              1036000,
+              1785000,
+              1785000,
+              1785000,
+              1862000,
+              1862000,
+              2208000
+            ],
+            "battery_power_mw": 3578.89
+          },
+          {
+            "ts": 1798334530.3543305,
+            "battery_level_pct": 30,
+            "battery_temp_c": 37.6,
+            "battery_status": "2",
+            "battery_current_ua": 943750,
+            "battery_voltage_uv": 3859609,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 8082168,
+            "page_cache_kb": 9005632,
+            "cpu_freqs_khz": [
+              422000,
+              1036000,
+              1785000,
+              1785000,
+              1785000,
+              1862000,
+              1862000,
+              2208000
+            ],
+            "battery_power_mw": 3642.51
+          },
+          {
+            "ts": 1798334546.7872026,
+            "battery_level_pct": 30,
+            "battery_temp_c": 37.6,
+            "battery_status": "2",
+            "battery_current_ua": 878125,
+            "battery_voltage_uv": 3859609,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 8076408,
+            "page_cache_kb": 8886816,
+            "cpu_freqs_khz": [
+              883000,
+              883000,
+              1785000,
+              400000,
+              1785000,
+              1862000,
+              921000,
+              2208000
+            ],
+            "battery_power_mw": 3389.22
+          },
+          {
+            "ts": 1798334563.5184145,
+            "battery_level_pct": 30,
+            "battery_temp_c": 37.6,
+            "battery_status": "2",
+            "battery_current_ua": 919531,
+            "battery_voltage_uv": 3859531,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 8111788,
+            "page_cache_kb": 8982212,
+            "cpu_freqs_khz": [
+              1459000,
+              1459000,
+              1785000,
+              1785000,
+              1785000,
+              1862000,
+              1862000,
+              2208000
+            ],
+            "battery_power_mw": 3548.96
+          },
+          {
+            "ts": 1798334579.8651922,
+            "battery_level_pct": 30,
+            "battery_temp_c": 37.6,
+            "battery_status": "2",
+            "battery_current_ua": 910156,
+            "battery_voltage_uv": 3859921,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 8124408,
+            "page_cache_kb": 8905512,
+            "cpu_freqs_khz": [
+              1190000,
+              422000,
+              1785000,
+              1785000,
+              1785000,
+              1862000,
+              1862000,
+              1593000
+            ],
+            "battery_power_mw": 3513.13
+          },
+          {
+            "ts": 1798334595.7945423,
+            "battery_level_pct": 30,
+            "battery_temp_c": 37.6,
+            "battery_status": "2",
+            "battery_current_ua": 967968,
+            "battery_voltage_uv": 3860078,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 8052948,
+            "page_cache_kb": 8959212,
+            "cpu_freqs_khz": [
+              883000,
+              729000,
+              1785000,
+              1785000,
+              1785000,
+              1862000,
+              1862000,
+              2208000
+            ],
+            "battery_power_mw": 3736.43
+          },
+          {
+            "ts": 1798334612.2462344,
+            "battery_level_pct": 30,
+            "battery_temp_c": 37.7,
+            "battery_status": "2",
+            "battery_current_ua": 915625,
+            "battery_voltage_uv": 3860234,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 8174240,
+            "page_cache_kb": 8947764,
+            "cpu_freqs_khz": [
+              883000,
+              1459000,
+              1785000,
+              1785000,
+              1785000,
+              1862000,
+              1862000,
+              2208000
+            ],
+            "battery_power_mw": 3534.53
+          },
+          {
+            "ts": 1798334627.8883464,
+            "battery_level_pct": 30,
+            "battery_temp_c": 37.7,
+            "battery_status": "2",
+            "battery_current_ua": 953125,
+            "battery_voltage_uv": 3860625,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 7992740,
+            "page_cache_kb": 8711940,
+            "cpu_freqs_khz": [
+              1036000,
+              1190000,
+              1785000,
+              1785000,
+              1785000,
+              1785000,
+              1785000,
+              1920000
+            ],
+            "battery_power_mw": 3679.66
+          }
+        ]
+      }
+    },
+    "C": {
+      "summary": {
+        "count": 1,
+        "prompt_tokens": 2183,
+        "generated_tokens_median": 195,
+        "ttft_ms": {
+          "median": 258900.516,
+          "min": 258900.516,
+          "max": 258900.516
+        },
+        "ttvat_ms": {
+          "median": 258900.516,
+          "min": 258900.516,
+          "max": 258900.516
+        },
+        "prefill_tps": {
+          "median": 8.339,
+          "min": 8.339,
+          "max": 8.339
+        },
+        "decode_tps": {
+          "median": 4.419,
+          "min": 4.419,
+          "max": 4.419
+        },
+        "total_ms": {
+          "median": 303066.313,
+          "min": 303066.313,
+          "max": 303066.313
+        },
+        "kv_cache_bytes": 46792704,
+        "speculative_mode": null,
+        "speculative_acceptance_pct": null,
+        "avg_tok_per_step": null
+      },
+      "raw": {
+        "wall_seconds": 676.562,
+        "bench_output": {
+          "device": {
+            "arch": "aarch64",
+            "available_ram_bytes": 8275685376,
+            "cpu_brand": "aarch64 CPU",
+            "logical_cores": 6,
+            "os": "android",
+            "physical_cores": 6,
+            "recommended_threads": 5,
+            "simd_isa": "ARMv9.2 i8mm+DotProd",
+            "tier": "High",
+            "total_ram_bytes": 16307949568
+          },
+          "mode": "real_prompt",
+          "model": {
+            "architecture": "minicpm5_moe",
+            "block_count": 28,
+            "context_length": 524288,
+            "embedding_length": 2048,
+            "file_name": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+            "file_size_bytes": 9115883936,
+            "gguf_version": 3,
+            "head_count": 32,
+            "head_count_kv": 2,
+            "load_time_ms": 465.133307,
+            "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+            "parameter_count": 15002556640,
+            "path": "/data/local/tmp/hako_bench/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+            "quantization": "Q4_K",
+            "tensor_count": 418,
+            "vocab_size": 130560
+          },
+          "restored_disk_kv_tokens": 0,
+          "runs": [
+            {
+              "architecture": "minicpm5_moe",
+              "avg_tok_per_step": null,
+              "cached_prefix_tokens": 24,
+              "decode_ms": 43905.51722099999,
+              "decode_tps": 4.4185790825215445,
+              "evaluated_prompt_tokens": 2159,
+              "file_size_bytes": 9115883936,
+              "generated_tokens": 195,
+              "kv_cache_bytes": 46792704,
+              "kv_quant": "Q8_0",
+              "load_time_ms": 465.133307,
+              "max_ctx": 3072,
+              "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+              "output_text": "According to Entry 022 (Thermal & Power Audit Update):\n\n- **Build code:** HAKO-G5-7492 \u2014 this identifies the specific firmware/software build that was approved under the thermal and power audit.\n- **Target power cap:** 4.35 W \u2014 this is the sustained package power cap approved for this build, defining the maximum power the package may draw.\n- **Fallback thread count:** 4 big cores \u2014 this is the automatic fallback thread count used when battery skin temperature exceeds 41.5 C, i.e., the number of big cores engaged in the fallback scenario.\n\nEach number matters because the power cap (4.35 W) sets the approved sustained package power limit, the fallback thread count (4 big cores) defines the CPU core configuration used during the thermal fallback, and the build code (HAKO-G5-7492) ties the approval to a specific build for traceability.",
+              "prefill_ms": 258889.127671,
+              "prefill_tps": 8.339477286754537,
+              "prompt_tokens": 2183,
+              "quantization": "Q4_K",
+              "speculative_acceptance_pct": null,
+              "speculative_mode": null,
+              "stopped_by_eos": true,
+              "threads": 4,
+              "total_ms": 303066.313331,
+              "ttft_ms": 258900.51579700003,
+              "ttvat_ms": 258900.51579700003
+            }
+          ]
+        },
+        "stderr": "[warmup 1] ttft=267004ms decode=4.11 tok/s\n[rep 1] prompt=2183 cached=24 gen=195 prefill=8.34 tok/s ttft=258900.5ms ttvat=Some(258900.5)ms decode=4.42 tok/s",
+        "memory": {
+          "sample_count": 353,
+          "pss": {
+            "peak_kb": 8434351,
+            "median_kb": 8163071,
+            "last_kb": 44927
+          },
+          "private_dirty": {
+            "peak_kb": 48892,
+            "median_kb": 23892,
+            "last_kb": 38244
+          },
+          "vm_rss": {
+            "peak_kb": 8440408,
+            "median_kb": 8171540,
+            "last_kb": 7839172
+          },
+          "native_heap_vmdata": {
+            "peak_kb": 134344,
+            "median_kb": 119068,
+            "last_kb": 119068
+          },
+          "vm_hwm": {
+            "peak_kb": 8464140,
+            "median_kb": 8464140,
+            "last_kb": 8464140
+          },
+          "minor_faults_max": 439818,
+          "major_faults_max": 75721
+        },
+        "telemetry_pre": {
+          "ts": 1798334647.3224277,
+          "battery_level_pct": 30,
+          "battery_temp_c": 37.7,
+          "battery_status": "2",
+          "battery_current_ua": 922656,
+          "battery_voltage_uv": 3860781,
+          "thermal_status": "1",
+          "thermal_skin_line": "",
+          "mem_available_kb": 8132556,
+          "page_cache_kb": 8770032,
+          "cpu_freqs_khz": [
+            729000,
+            729000,
+            400000,
+            400000,
+            400000,
+            400000,
+            400000,
+            533000
+          ],
+          "battery_power_mw": 3562.17
+        },
+        "telemetry_post": {
+          "ts": 1798335325.2559512,
+          "battery_level_pct": 34,
+          "battery_temp_c": 36.7,
+          "battery_status": "2",
+          "battery_current_ua": 911718,
+          "battery_voltage_uv": 3875078,
+          "thermal_status": "0",
+          "thermal_skin_line": "",
+          "mem_available_kb": 8583920,
+          "page_cache_kb": 9240648,
+          "cpu_freqs_khz": [
+            729000,
+            729000,
+            400000,
+            400000,
+            400000,
+            400000,
+            400000,
+            533000
+          ],
+          "battery_power_mw": 3532.98
+        },
+        "telemetry_trace": []
+      }
+    },
+    "D": {
+      "summary": {
+        "count": 1,
+        "prompt_tokens": 4303,
+        "generated_tokens_median": 168,
+        "ttft_ms": {
+          "median": 708984.609,
+          "min": 708984.609,
+          "max": 708984.609
+        },
+        "ttvat_ms": {
+          "median": 708984.609,
+          "min": 708984.609,
+          "max": 708984.609
+        },
+        "prefill_tps": {
+          "median": 6.069,
+          "min": 6.069,
+          "max": 6.069
+        },
+        "decode_tps": {
+          "median": 3.1,
+          "min": 3.1,
+          "max": 3.1
+        },
+        "total_ms": {
+          "median": 763249.558,
+          "min": 763249.558,
+          "max": 763249.558
+        },
+        "kv_cache_bytes": 77987840,
+        "speculative_mode": null,
+        "speculative_acceptance_pct": null,
+        "avg_tok_per_step": null
+      },
+      "raw": {
+        "wall_seconds": 764.532,
+        "bench_output": {
+          "device": {
+            "arch": "aarch64",
+            "available_ram_bytes": 8739643392,
+            "cpu_brand": "aarch64 CPU",
+            "logical_cores": 6,
+            "os": "android",
+            "physical_cores": 6,
+            "recommended_threads": 5,
+            "simd_isa": "ARMv9.2 i8mm+DotProd",
+            "tier": "High",
+            "total_ram_bytes": 16307949568
+          },
+          "mode": "real_prompt",
+          "model": {
+            "architecture": "minicpm5_moe",
+            "block_count": 28,
+            "context_length": 524288,
+            "embedding_length": 2048,
+            "file_name": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+            "file_size_bytes": 9115883936,
+            "gguf_version": 3,
+            "head_count": 32,
+            "head_count_kv": 2,
+            "load_time_ms": 383.76624999999996,
+            "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+            "parameter_count": 15002556640,
+            "path": "/data/local/tmp/hako_bench/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+            "quantization": "Q4_K",
+            "tensor_count": 418,
+            "vocab_size": 130560
+          },
+          "restored_disk_kv_tokens": 0,
+          "runs": [
+            {
+              "architecture": "minicpm5_moe",
+              "avg_tok_per_step": null,
+              "cached_prefix_tokens": 0,
+              "decode_ms": 53877.1161610001,
+              "decode_tps": 3.0996462301537564,
+              "evaluated_prompt_tokens": 4303,
+              "file_size_bytes": 9115883936,
+              "generated_tokens": 168,
+              "kv_cache_bytes": 77987840,
+              "kv_quant": "Q8_0",
+              "load_time_ms": 383.76624999999996,
+              "max_ctx": 5120,
+              "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+              "output_text": "According to Entry 045 (Thermal & Power Audit Update):\n\n- **Build code:** HAKO-G5-9184 \u2014 this identifies the specific firmware/software build that was approved under the audit.\n- **Target power cap:** 3.80 W \u2014 this is the sustained package power cap approved for this build.\n- **Fallback thread count:** 3 big cores \u2014 this is the automatic fallback thread count used when battery skin temperature exceeds 43.0 C.\n\nEach number matters because the power cap (3.80 W) sets the sustained thermal/power limit for the approved build, and the fallback thread count (3 big cores) defines the automatic core-count fallback behavior triggered by the 43.0 C skin-temperature threshold, ensuring the build's thermal management policy is reproducible and bounded.",
+              "prefill_ms": 708977.918509,
+              "prefill_tps": 6.069300450216175,
+              "prompt_tokens": 4303,
+              "quantization": "Q4_K",
+              "speculative_acceptance_pct": null,
+              "speculative_mode": null,
+              "stopped_by_eos": true,
+              "threads": 4,
+              "total_ms": 763249.558316,
+              "ttft_ms": 708984.6090559999,
+              "ttvat_ms": 708984.6090559999
+            }
+          ]
+        },
+        "stderr": "[rep 1] prompt=4303 cached=0 gen=168 prefill=6.07 tok/s ttft=708984.6ms ttvat=Some(708984.6)ms decode=3.10 tok/s",
+        "memory": {
+          "sample_count": 526,
+          "pss": {
+            "peak_kb": 8621300,
+            "median_kb": 8173009,
+            "last_kb": 71689
+          },
+          "private_dirty": {
+            "peak_kb": 69028,
+            "median_kb": 45356,
+            "last_kb": 59528
+          },
+          "vm_rss": {
+            "peak_kb": 8629784,
+            "median_kb": 8181216,
+            "last_kb": 92700
+          },
+          "native_heap_vmdata": {
+            "peak_kb": 151812,
+            "median_kb": 147788,
+            "last_kb": 147220
+          },
+          "vm_hwm": {
+            "peak_kb": 8654832,
+            "median_kb": 8415096,
+            "last_kb": 8654832
+          },
+          "minor_faults_max": 368147,
+          "major_faults_max": 42087
+        },
+        "telemetry_pre": {
+          "ts": 1798335329.791526,
+          "battery_level_pct": 34,
+          "battery_temp_c": 36.7,
+          "battery_status": "2",
+          "battery_current_ua": 916406,
+          "battery_voltage_uv": 3875156,
+          "thermal_status": "0",
+          "thermal_skin_line": "",
+          "mem_available_kb": 8568160,
+          "page_cache_kb": 9247360,
+          "cpu_freqs_khz": [
+            729000,
+            729000,
+            400000,
+            400000,
+            400000,
+            400000,
+            400000,
+            533000
+          ],
+          "battery_power_mw": 3551.22
+        },
+        "telemetry_post": {
+          "ts": 1798336095.6067166,
+          "battery_level_pct": 31,
+          "battery_temp_c": 36.7,
+          "battery_status": "3",
+          "battery_current_ua": -474218,
+          "battery_voltage_uv": 3768828,
+          "thermal_status": "1",
+          "thermal_skin_line": "",
+          "mem_available_kb": 8924092,
+          "page_cache_kb": 9026920,
+          "cpu_freqs_khz": [
+            2246000,
+            1190000,
+            1536000,
+            400000,
+            400000,
+            400000,
+            921000,
+            883000
+          ],
+          "battery_power_mw": -1787.25
+        },
+        "telemetry_trace": []
+      }
+    }
+  }
+}

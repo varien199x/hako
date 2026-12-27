@@ -1,0 +1,63 @@
+{
+  "device": {
+    "arch": "aarch64",
+    "available_ram_bytes": 6477959168,
+    "cpu_brand": "aarch64 CPU",
+    "logical_cores": 6,
+    "os": "android",
+    "physical_cores": 6,
+    "recommended_threads": 5,
+    "simd_isa": "ARMv9.2 i8mm+DotProd",
+    "tier": "High",
+    "total_ram_bytes": 16307949568
+  },
+  "mode": "real_prompt",
+  "model": {
+    "architecture": "qwen3",
+    "block_count": 36,
+    "context_length": 262144,
+    "embedding_length": 2560,
+    "file_name": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "file_size_bytes": 2497281120,
+    "gguf_version": 3,
+    "head_count": 32,
+    "head_count_kv": 8,
+    "load_time_ms": 1013.058829,
+    "model_name": "Qwen3-4B-Instruct-2507",
+    "parameter_count": 4022468096,
+    "path": "/data/local/tmp/hako_bench/models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "quantization": "Q4_K",
+    "tensor_count": 398,
+    "vocab_size": 151936
+  },
+  "restored_disk_kv_tokens": 0,
+  "runs": [
+    {
+      "architecture": "qwen3",
+      "avg_tok_per_step": null,
+      "cached_prefix_tokens": 0,
+      "decode_ms": 15048.394672999999,
+      "decode_tps": 4.186493069126857,
+      "evaluated_prompt_tokens": 197,
+      "file_size_bytes": 2497281120,
+      "generated_tokens": 64,
+      "kv_cache_bytes": 160432128,
+      "kv_quant": "Q8_0",
+      "load_time_ms": 1013.058829,
+      "max_ctx": 2048,
+      "model_name": "Qwen3-4B-Instruct-2507",
+      "output_text": "- **Avoid dynamic allocation**: Pre-allocated scratch buffers eliminate the overhead of heap allocation and deallocation, reducing latency from memory management.  \n- **Predictable memory access**: Fixed buffer locations enable cache-friendly, aligned SIMD operations, improving instruction and data access speed.  \n- **Reduce contention**: Reusing buffers avoids race",
+      "prefill_ms": 23085.429002,
+      "prefill_tps": 8.533521295312855,
+      "prompt_tokens": 197,
+      "quantization": "Q4_K",
+      "speculative_acceptance_pct": null,
+      "speculative_mode": null,
+      "stopped_by_eos": false,
+      "threads": 4,
+      "total_ms": 38134.316305,
+      "ttft_ms": 23085.873481,
+      "ttvat_ms": 23085.873481
+    }
+  ]
+}

@@ -1,8 +1,8 @@
-param(
+﻿param(
     [string]$SdkRoot = "$env:LOCALAPPDATA\Android\Sdk",
     [string]$JdkRoot = "$env:LOCALAPPDATA\Android\jdk17",
-    [string]$BuildToolsVersion = "35.0.1",
-    [string]$PlatformVersion = "android-35"
+    [string]$BuildToolsVersion = "36.0.0",
+    [string]$PlatformVersion = "android-36"
 )
 
 $ErrorActionPreference = "Stop"
@@ -12,7 +12,18 @@ $RepoDir = Split-Path -Parent $AppDir
 $BuildDir = Join-Path $AppDir "build"
 $DistDir = Join-Path $AppDir "dist"
 
-$Javac = (Get-ChildItem $JdkRoot -Recurse -Filter "javac.exe" | Select-Object -First 1).FullName
+$Javac = $null
+if (Test-Path $JdkRoot) {
+    $Javac = (Get-ChildItem $JdkRoot -Recurse -Filter "javac.exe" -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+}
+if (-not $Javac) {
+    $cmd = Get-Command javac.exe -ErrorAction SilentlyContinue
+    if ($cmd) { $Javac = $cmd.Source }
+}
+if (-not $Javac -and $env:JAVA_HOME -and (Test-Path "$env:JAVA_HOME\bin\javac.exe")) {
+    $Javac = "$env:JAVA_HOME\bin\javac.exe"
+}
+if (-not $Javac) { throw "Could not locate javac.exe — pass -JdkRoot or add JDK 17+ to PATH." }
 $JavaBin = Split-Path -Parent $Javac
 $Keytool = Join-Path $JavaBin "keytool.exe"
 $env:JAVA_HOME = Split-Path -Parent $JavaBin

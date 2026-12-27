@@ -1,0 +1,891 @@
+{
+  "model_id": "minicpm5-15b-sweep",
+  "remote_model": "/data/local/tmp/hako_bench/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+  "threads": 6,
+  "env_vars": {},
+  "no_prefetch": false,
+  "timestamp_utc": "2026-12-27T00:54:49Z",
+  "device_info": {
+    "serial": "adb-59290DLCQ001DP-mtzVN2._adb-tls-connect._tcp",
+    "cpus": {
+      "cpu0": {
+        "max_khz": 2246000,
+        "cur_khz": 729000
+      },
+      "cpu1": {
+        "max_khz": 2246000,
+        "cur_khz": 422000
+      },
+      "cpu2": {
+        "max_khz": 3052000,
+        "cur_khz": 400000
+      },
+      "cpu3": {
+        "max_khz": 3052000,
+        "cur_khz": 400000
+      },
+      "cpu4": {
+        "max_khz": 3052000,
+        "cur_khz": 400000
+      },
+      "cpu5": {
+        "max_khz": 3052000,
+        "cur_khz": 400000
+      },
+      "cpu6": {
+        "max_khz": 3052000,
+        "cur_khz": 400000
+      },
+      "cpu7": {
+        "max_khz": 3782000,
+        "cur_khz": 883000
+      }
+    },
+    "model": "Pixel 10 Pro XL",
+    "device": "mustang",
+    "hardware": "mustang",
+    "soc": "Tensor G5",
+    "android": "17",
+    "sdk": "37",
+    "build": "CP4A.261205.008.B3",
+    "kernel": "Linux localhost 6.12.81-android16-6-ge0dafbce8d5c-ab16588451-4k #1 SMP PREEMPT Tue Oct 13 08:02:15 UTC 2026 aarch64 Toybox",
+    "memtotal": "15925732",
+    "memavail": "6273000",
+    "features": "fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 sve asimdfhm dit uscat ilrcpc flagm sb paca pacg dcpodp sve2 sveaes svepmull svebitperm svesha3 svesm4 flagm2 frint svei8mm svebf16 i8mm bf16 dgh bti ecv afp wfxt",
+    "ncores": "8",
+    "df_data": "/dev/block/dm-80 239543380 164315676  75096632  69% /data/user/0",
+    "gpu": "------------RE GLES (Ganesh)------------"
+  },
+  "workloads": {
+    "SWEEP": {
+      "2": {
+        "summary": {
+          "count": 2,
+          "prompt_tokens": 52,
+          "generated_tokens_median": 79,
+          "ttft_ms": {
+            "median": 2274.392,
+            "min": 1548.021,
+            "max": 3000.762
+          },
+          "ttvat_ms": {
+            "median": 2274.392,
+            "min": 1548.021,
+            "max": 3000.762
+          },
+          "prefill_tps": {
+            "median": 13.72,
+            "min": 9.339,
+            "max": 18.102
+          },
+          "decode_tps": {
+            "median": 9.639,
+            "min": 8.448,
+            "max": 10.829
+          },
+          "total_ms": {
+            "median": 10607.457,
+            "min": 8851.695,
+            "max": 12363.22
+          },
+          "kv_cache_bytes": 31195136,
+          "speculative_mode": null,
+          "speculative_acceptance_pct": null,
+          "avg_tok_per_step": null
+        },
+        "raw": {
+          "wall_seconds": 47.109,
+          "bench_output": {
+            "device": {
+              "arch": "aarch64",
+              "available_ram_bytes": 6376357888,
+              "cpu_brand": "aarch64 CPU",
+              "logical_cores": 6,
+              "os": "android",
+              "physical_cores": 6,
+              "recommended_threads": 5,
+              "simd_isa": "ARMv9.2 i8mm+DotProd",
+              "tier": "High",
+              "total_ram_bytes": 16307949568
+            },
+            "mode": "real_prompt",
+            "model": {
+              "architecture": "minicpm5_moe",
+              "block_count": 28,
+              "context_length": 524288,
+              "embedding_length": 2048,
+              "file_name": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+              "file_size_bytes": 9115883936,
+              "gguf_version": 3,
+              "head_count": 32,
+              "head_count_kv": 2,
+              "load_time_ms": 416.04682399999996,
+              "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+              "parameter_count": 15002556640,
+              "path": "/data/local/tmp/hako_bench/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+              "quantization": "Q4_K",
+              "tensor_count": 418,
+              "vocab_size": 130560
+            },
+            "restored_disk_kv_tokens": 0,
+            "runs": [
+              {
+                "architecture": "minicpm5_moe",
+                "avg_tok_per_step": null,
+                "cached_prefix_tokens": 24,
+                "decode_ms": 9232.876752,
+                "decode_tps": 8.448071180318081,
+                "evaluated_prompt_tokens": 28,
+                "file_size_bytes": 9115883936,
+                "generated_tokens": 79,
+                "kv_cache_bytes": 31195136,
+                "kv_quant": "Q8_0",
+                "load_time_ms": 416.04682399999996,
+                "max_ctx": 2048,
+                "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+                "output_text": "A B-tree keeps data sorted and allows range queries efficiently, while a hash table only supports exact-match lookups. B-tree nodes are disk-friendly, storing many keys per node to minimize disk I/O, whereas hash tables typically require in-memory structures and can degrade with collisions. Because B-trees maintain order, they support operations like `BETWEEN` and sorting, which hash tables cannot perform.",
+                "prefill_ms": 2998.1780489999996,
+                "prefill_tps": 9.339005069875356,
+                "prompt_tokens": 52,
+                "quantization": "Q4_K",
+                "speculative_acceptance_pct": null,
+                "speculative_mode": null,
+                "stopped_by_eos": true,
+                "threads": 2,
+                "total_ms": 12363.220087,
+                "ttft_ms": 3000.762085,
+                "ttvat_ms": 3000.762085
+              },
+              {
+                "architecture": "minicpm5_moe",
+                "avg_tok_per_step": null,
+                "cached_prefix_tokens": 24,
+                "decode_ms": 7202.662557,
+                "decode_tps": 10.829328652110004,
+                "evaluated_prompt_tokens": 28,
+                "file_size_bytes": 9115883936,
+                "generated_tokens": 79,
+                "kv_cache_bytes": 31195136,
+                "kv_quant": "Q8_0",
+                "load_time_ms": 416.04682399999996,
+                "max_ctx": 2048,
+                "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+                "output_text": "A B-tree keeps data sorted and allows range queries efficiently, while a hash table only supports exact-match lookups. B-tree nodes are disk-friendly, storing many keys per node to minimize disk I/O, whereas hash tables typically require in-memory structures and can degrade with collisions. Because B-trees maintain order, they support operations like `BETWEEN` and sorting, which hash tables cannot perform.",
+                "prefill_ms": 1546.7966410000001,
+                "prefill_tps": 18.101927078079296,
+                "prompt_tokens": 52,
+                "quantization": "Q4_K",
+                "speculative_acceptance_pct": null,
+                "speculative_mode": null,
+                "stopped_by_eos": true,
+                "threads": 2,
+                "total_ms": 8851.69459,
+                "ttft_ms": 1548.021251,
+                "ttvat_ms": 1548.021251
+              }
+            ]
+          },
+          "stderr": "[warmup 1] ttft=12770ms decode=6.64 tok/s\n[rep 1] prompt=52 cached=24 gen=79 prefill=9.34 tok/s ttft=3000.8ms ttvat=Some(3000.8)ms decode=8.45 tok/s\n[rep 2] prompt=52 cached=24 gen=79 prefill=18.10 tok/s ttft=1548.0ms ttvat=Some(1548.0)ms decode=10.83 tok/s",
+          "memory": {
+            "sample_count": 39,
+            "pss": {
+              "peak_kb": 7397402,
+              "median_kb": 7007101,
+              "last_kb": 19791
+            },
+            "private_dirty": {
+              "peak_kb": 39864,
+              "median_kb": 9076,
+              "last_kb": 13416
+            },
+            "vm_rss": {
+              "peak_kb": 7414908,
+              "median_kb": 7030876,
+              "last_kb": 7414908
+            },
+            "native_heap_vmdata": {
+              "peak_kb": 101876,
+              "median_kb": 101276,
+              "last_kb": 101876
+            },
+            "vm_hwm": {
+              "peak_kb": 7414908,
+              "median_kb": 7050878,
+              "last_kb": 7414908
+            },
+            "minor_faults_max": 280807,
+            "major_faults_max": 42470
+          },
+          "telemetry_pre": {
+            "ts": 1798332890.4777126,
+            "battery_level_pct": 20,
+            "battery_temp_c": 34.3,
+            "battery_status": "2",
+            "battery_current_ua": 3112500,
+            "battery_voltage_uv": 3932734,
+            "thermal_status": "0",
+            "thermal_skin_line": "",
+            "mem_available_kb": 6266736,
+            "page_cache_kb": 6945144,
+            "cpu_freqs_khz": [
+              729000,
+              729000,
+              400000,
+              400000,
+              400000,
+              400000,
+              400000,
+              883000
+            ],
+            "battery_power_mw": 12240.63
+          },
+          "telemetry_post": {
+            "ts": 1798332938.8856769,
+            "battery_level_pct": 21,
+            "battery_temp_c": 34.7,
+            "battery_status": "2",
+            "battery_current_ua": 2619531,
+            "battery_voltage_uv": 3894843,
+            "thermal_status": "0",
+            "thermal_skin_line": "",
+            "mem_available_kb": 7205216,
+            "page_cache_kb": 8124448,
+            "cpu_freqs_khz": [
+              422000,
+              729000,
+              400000,
+              400000,
+              400000,
+              400000,
+              400000,
+              533000
+            ],
+            "battery_power_mw": 10202.66
+          },
+          "telemetry_trace": []
+        }
+      },
+      "4": {
+        "summary": {
+          "count": 2,
+          "prompt_tokens": 52,
+          "generated_tokens_median": 79,
+          "ttft_ms": {
+            "median": 1496.326,
+            "min": 1089.154,
+            "max": 1903.498
+          },
+          "ttvat_ms": {
+            "median": 1496.326,
+            "min": 1089.154,
+            "max": 1903.498
+          },
+          "prefill_tps": {
+            "median": 21.22,
+            "min": 16.71,
+            "max": 25.731
+          },
+          "decode_tps": {
+            "median": 12.623,
+            "min": 10.922,
+            "max": 14.323
+          },
+          "total_ms": {
+            "median": 7863.634,
+            "min": 6607.643,
+            "max": 9119.624
+          },
+          "kv_cache_bytes": 31195136,
+          "speculative_mode": null,
+          "speculative_acceptance_pct": null,
+          "avg_tok_per_step": null
+        },
+        "raw": {
+          "wall_seconds": 33.875,
+          "bench_output": {
+            "device": {
+              "arch": "aarch64",
+              "available_ram_bytes": 7359250432,
+              "cpu_brand": "aarch64 CPU",
+              "logical_cores": 6,
+              "os": "android",
+              "physical_cores": 6,
+              "recommended_threads": 5,
+              "simd_isa": "ARMv9.2 i8mm+DotProd",
+              "tier": "High",
+              "total_ram_bytes": 16307949568
+            },
+            "mode": "real_prompt",
+            "model": {
+              "architecture": "minicpm5_moe",
+              "block_count": 28,
+              "context_length": 524288,
+              "embedding_length": 2048,
+              "file_name": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+              "file_size_bytes": 9115883936,
+              "gguf_version": 3,
+              "head_count": 32,
+              "head_count_kv": 2,
+              "load_time_ms": 368.19783900000004,
+              "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+              "parameter_count": 15002556640,
+              "path": "/data/local/tmp/hako_bench/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+              "quantization": "Q4_K",
+              "tensor_count": 418,
+              "vocab_size": 130560
+            },
+            "restored_disk_kv_tokens": 0,
+            "runs": [
+              {
+                "architecture": "minicpm5_moe",
+                "avg_tok_per_step": null,
+                "cached_prefix_tokens": 24,
+                "decode_ms": 7141.6276100000005,
+                "decode_tps": 10.921880033450805,
+                "evaluated_prompt_tokens": 28,
+                "file_size_bytes": 9115883936,
+                "generated_tokens": 79,
+                "kv_cache_bytes": 31195136,
+                "kv_quant": "Q8_0",
+                "load_time_ms": 368.19783900000004,
+                "max_ctx": 2048,
+                "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+                "output_text": "A B-tree keeps data sorted and allows range queries efficiently, while a hash table only supports exact-match lookups. B-tree nodes are disk-friendly, storing many keys per node to minimize disk I/O, whereas hash tables typically require in-memory structures and can degrade with collisions. Because B-trees maintain order, they support operations like `BETWEEN` and sorting, which hash tables cannot perform.",
+                "prefill_ms": 1675.671017,
+                "prefill_tps": 16.70972387535184,
+                "prompt_tokens": 52,
+                "quantization": "Q4_K",
+                "speculative_acceptance_pct": null,
+                "speculative_mode": null,
+                "stopped_by_eos": true,
+                "threads": 4,
+                "total_ms": 9119.623991999999,
+                "ttft_ms": 1903.497606,
+                "ttvat_ms": 1903.497606
+              },
+              {
+                "architecture": "minicpm5_moe",
+                "avg_tok_per_step": null,
+                "cached_prefix_tokens": 24,
+                "decode_ms": 5445.733286000001,
+                "decode_tps": 14.323139952616474,
+                "evaluated_prompt_tokens": 28,
+                "file_size_bytes": 9115883936,
+                "generated_tokens": 79,
+                "kv_cache_bytes": 31195136,
+                "kv_quant": "Q8_0",
+                "load_time_ms": 368.19783900000004,
+                "max_ctx": 2048,
+                "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+                "output_text": "A B-tree keeps data sorted and allows range queries efficiently, while a hash table only supports exact-match lookups. B-tree nodes are disk-friendly, storing many keys per node to minimize disk I/O, whereas hash tables typically require in-memory structures and can degrade with collisions. Because B-trees maintain order, they support operations like `BETWEEN` and sorting, which hash tables cannot perform.",
+                "prefill_ms": 1088.195365,
+                "prefill_tps": 25.730673829877965,
+                "prompt_tokens": 52,
+                "quantization": "Q4_K",
+                "speculative_acceptance_pct": null,
+                "speculative_mode": null,
+                "stopped_by_eos": true,
+                "threads": 4,
+                "total_ms": 6607.643312,
+                "ttft_ms": 1089.153724,
+                "ttvat_ms": 1089.153724
+              }
+            ]
+          },
+          "stderr": "[warmup 1] ttft=8299ms decode=9.46 tok/s\n[rep 1] prompt=52 cached=24 gen=79 prefill=16.71 tok/s ttft=1903.5ms ttvat=Some(1903.5)ms decode=10.92 tok/s\n[rep 2] prompt=52 cached=24 gen=79 prefill=25.73 tok/s ttft=1089.2ms ttvat=Some(1089.2)ms decode=14.32 tok/s",
+          "memory": {
+            "sample_count": 22,
+            "pss": {
+              "peak_kb": 7540693,
+              "median_kb": 7237334,
+              "last_kb": 7398930
+            },
+            "private_dirty": {
+              "peak_kb": 48372,
+              "median_kb": 39512,
+              "last_kb": 12876
+            },
+            "vm_rss": {
+              "peak_kb": 7555372,
+              "median_kb": 7265960,
+              "last_kb": 6889448
+            },
+            "native_heap_vmdata": {
+              "peak_kb": 101620,
+              "median_kb": 101276,
+              "last_kb": 101620
+            },
+            "vm_hwm": {
+              "peak_kb": 7555580,
+              "median_kb": 7481000,
+              "last_kb": 7555580
+            },
+            "minor_faults_max": 228669,
+            "major_faults_max": 18933
+          },
+          "telemetry_pre": {
+            "ts": 1798332940.3561504,
+            "battery_level_pct": 21,
+            "battery_temp_c": 34.8,
+            "battery_status": "2",
+            "battery_current_ua": 2430468,
+            "battery_voltage_uv": 3895859,
+            "thermal_status": "0",
+            "thermal_skin_line": "",
+            "mem_available_kb": 7199880,
+            "page_cache_kb": 8124564,
+            "cpu_freqs_khz": [
+              729000,
+              422000,
+              400000,
+              400000,
+              400000,
+              400000,
+              400000,
+              533000
+            ],
+            "battery_power_mw": 9468.76
+          },
+          "telemetry_post": {
+            "ts": 1798332975.6831322,
+            "battery_level_pct": 21,
+            "battery_temp_c": 35.4,
+            "battery_status": "2",
+            "battery_current_ua": 1909375,
+            "battery_voltage_uv": 3876484,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 7226052,
+            "page_cache_kb": 8076540,
+            "cpu_freqs_khz": [
+              729000,
+              729000,
+              400000,
+              400000,
+              400000,
+              400000,
+              400000,
+              533000
+            ],
+            "battery_power_mw": 7401.66
+          },
+          "telemetry_trace": []
+        }
+      },
+      "6": {
+        "summary": {
+          "count": 2,
+          "prompt_tokens": 52,
+          "generated_tokens_median": 79,
+          "ttft_ms": {
+            "median": 2112.305,
+            "min": 2046.993,
+            "max": 2177.617
+          },
+          "ttvat_ms": {
+            "median": 2112.305,
+            "min": 2046.993,
+            "max": 2177.617
+          },
+          "prefill_tps": {
+            "median": 14.208,
+            "min": 13.688,
+            "max": 14.728
+          },
+          "decode_tps": {
+            "median": 6.913,
+            "min": 6.046,
+            "max": 7.78
+          },
+          "total_ms": {
+            "median": 13763.976,
+            "min": 12373.28,
+            "max": 15154.672
+          },
+          "kv_cache_bytes": 31195136,
+          "speculative_mode": null,
+          "speculative_acceptance_pct": null,
+          "avg_tok_per_step": null
+        },
+        "raw": {
+          "wall_seconds": 52.859,
+          "bench_output": {
+            "device": {
+              "arch": "aarch64",
+              "available_ram_bytes": 7351422976,
+              "cpu_brand": "aarch64 CPU",
+              "logical_cores": 6,
+              "os": "android",
+              "physical_cores": 6,
+              "recommended_threads": 5,
+              "simd_isa": "ARMv9.2 i8mm+DotProd",
+              "tier": "High",
+              "total_ram_bytes": 16307949568
+            },
+            "mode": "real_prompt",
+            "model": {
+              "architecture": "minicpm5_moe",
+              "block_count": 28,
+              "context_length": 524288,
+              "embedding_length": 2048,
+              "file_name": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+              "file_size_bytes": 9115883936,
+              "gguf_version": 3,
+              "head_count": 32,
+              "head_count_kv": 2,
+              "load_time_ms": 370.084089,
+              "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+              "parameter_count": 15002556640,
+              "path": "/data/local/tmp/hako_bench/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+              "quantization": "Q4_K",
+              "tensor_count": 418,
+              "vocab_size": 130560
+            },
+            "restored_disk_kv_tokens": 0,
+            "runs": [
+              {
+                "architecture": "minicpm5_moe",
+                "avg_tok_per_step": null,
+                "cached_prefix_tokens": 24,
+                "decode_ms": 10025.680268,
+                "decode_tps": 7.780020698342103,
+                "evaluated_prompt_tokens": 28,
+                "file_size_bytes": 9115883936,
+                "generated_tokens": 79,
+                "kv_cache_bytes": 31195136,
+                "kv_quant": "Q8_0",
+                "load_time_ms": 370.084089,
+                "max_ctx": 2048,
+                "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+                "output_text": "A B-tree keeps data sorted and allows range queries efficiently, while a hash table only supports exact-match lookups. B-tree nodes are disk-friendly, storing many keys per node to minimize disk I/O, whereas hash tables typically require in-memory structures and can degrade with collisions. Because B-trees maintain order, they support operations like `BETWEEN` and sorting, which hash tables cannot perform.",
+                "prefill_ms": 1901.1654959999998,
+                "prefill_tps": 14.727807788912239,
+                "prompt_tokens": 52,
+                "quantization": "Q4_K",
+                "speculative_acceptance_pct": null,
+                "speculative_mode": null,
+                "stopped_by_eos": true,
+                "threads": 6,
+                "total_ms": 12373.279749,
+                "ttft_ms": 2177.617215,
+                "ttvat_ms": 2177.617215
+              },
+              {
+                "architecture": "minicpm5_moe",
+                "avg_tok_per_step": null,
+                "cached_prefix_tokens": 24,
+                "decode_ms": 12900.267171000001,
+                "decode_tps": 6.046386401620053,
+                "evaluated_prompt_tokens": 28,
+                "file_size_bytes": 9115883936,
+                "generated_tokens": 79,
+                "kv_cache_bytes": 31195136,
+                "kv_quant": "Q8_0",
+                "load_time_ms": 370.084089,
+                "max_ctx": 2048,
+                "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+                "output_text": "A B-tree keeps data sorted and allows range queries efficiently, while a hash table only supports exact-match lookups. B-tree nodes are disk-friendly, storing many keys per node to minimize disk I/O, whereas hash tables typically require in-memory structures and can degrade with collisions. Because B-trees maintain order, they support operations like `BETWEEN` and sorting, which hash tables cannot perform.",
+                "prefill_ms": 2045.5346109999998,
+                "prefill_tps": 13.68835308355484,
+                "prompt_tokens": 52,
+                "quantization": "Q4_K",
+                "speculative_acceptance_pct": null,
+                "speculative_mode": null,
+                "stopped_by_eos": true,
+                "threads": 6,
+                "total_ms": 15154.672121000001,
+                "ttft_ms": 2046.993439,
+                "ttvat_ms": 2046.993439
+              }
+            ]
+          },
+          "stderr": "[warmup 1] ttft=11921ms decode=6.76 tok/s\n[rep 1] prompt=52 cached=24 gen=79 prefill=14.73 tok/s ttft=2177.6ms ttvat=Some(2177.6)ms decode=7.78 tok/s\n[rep 2] prompt=52 cached=24 gen=79 prefill=13.69 tok/s ttft=2047.0ms ttvat=Some(2047.0)ms decode=6.05 tok/s",
+          "memory": {
+            "sample_count": 26,
+            "pss": {
+              "peak_kb": 7445232,
+              "median_kb": 7052024,
+              "last_kb": 13855
+            },
+            "private_dirty": {
+              "peak_kb": 39324,
+              "median_kb": 13652,
+              "last_kb": 10656
+            },
+            "vm_rss": {
+              "peak_kb": 7452956,
+              "median_kb": 7141808,
+              "last_kb": 6678600
+            },
+            "native_heap_vmdata": {
+              "peak_kb": 101620,
+              "median_kb": 101276,
+              "last_kb": 101620
+            },
+            "vm_hwm": {
+              "peak_kb": 7462728,
+              "median_kb": 7276202,
+              "last_kb": 7462728
+            },
+            "minor_faults_max": 249018,
+            "major_faults_max": 27327
+          },
+          "telemetry_pre": {
+            "ts": 1798332977.1766884,
+            "battery_level_pct": 21,
+            "battery_temp_c": 35.4,
+            "battery_status": "2",
+            "battery_current_ua": 1901562,
+            "battery_voltage_uv": 3876328,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 7207956,
+            "page_cache_kb": 8076620,
+            "cpu_freqs_khz": [
+              729000,
+              729000,
+              400000,
+              400000,
+              400000,
+              400000,
+              400000,
+              533000
+            ],
+            "battery_power_mw": 7371.08
+          },
+          "telemetry_post": {
+            "ts": 1798333031.5044277,
+            "battery_level_pct": 21,
+            "battery_temp_c": 36.1,
+            "battery_status": "2",
+            "battery_current_ua": 935937,
+            "battery_voltage_uv": 3839531,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 7236192,
+            "page_cache_kb": 8015648,
+            "cpu_freqs_khz": [
+              729000,
+              729000,
+              400000,
+              400000,
+              400000,
+              400000,
+              400000,
+              883000
+            ],
+            "battery_power_mw": 3593.56
+          },
+          "telemetry_trace": []
+        }
+      },
+      "8": {
+        "summary": {
+          "count": 2,
+          "prompt_tokens": 52,
+          "generated_tokens_median": 79,
+          "ttft_ms": {
+            "median": 11538.646,
+            "min": 9344.92,
+            "max": 13732.371
+          },
+          "ttvat_ms": {
+            "median": 11538.646,
+            "min": 9344.92,
+            "max": 13732.371
+          },
+          "prefill_tps": {
+            "median": 2.577,
+            "min": 2.039,
+            "max": 3.114
+          },
+          "decode_tps": {
+            "median": 3.233,
+            "min": 2.41,
+            "max": 4.055
+          },
+          "total_ms": {
+            "median": 37926.358,
+            "min": 28879.668,
+            "max": 46973.048
+          },
+          "kv_cache_bytes": 31195136,
+          "speculative_mode": null,
+          "speculative_acceptance_pct": null,
+          "avg_tok_per_step": null
+        },
+        "raw": {
+          "wall_seconds": 149.031,
+          "bench_output": {
+            "device": {
+              "arch": "aarch64",
+              "available_ram_bytes": 7367520256,
+              "cpu_brand": "aarch64 CPU",
+              "logical_cores": 6,
+              "os": "android",
+              "physical_cores": 6,
+              "recommended_threads": 5,
+              "simd_isa": "ARMv9.2 i8mm+DotProd",
+              "tier": "High",
+              "total_ram_bytes": 16307949568
+            },
+            "mode": "real_prompt",
+            "model": {
+              "architecture": "minicpm5_moe",
+              "block_count": 28,
+              "context_length": 524288,
+              "embedding_length": 2048,
+              "file_name": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+              "file_size_bytes": 9115883936,
+              "gguf_version": 3,
+              "head_count": 32,
+              "head_count_kv": 2,
+              "load_time_ms": 426.97125,
+              "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+              "parameter_count": 15002556640,
+              "path": "/data/local/tmp/hako_bench/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+              "quantization": "Q4_K",
+              "tensor_count": 418,
+              "vocab_size": 130560
+            },
+            "restored_disk_kv_tokens": 0,
+            "runs": [
+              {
+                "architecture": "minicpm5_moe",
+                "avg_tok_per_step": null,
+                "cached_prefix_tokens": 24,
+                "decode_ms": 19236.195692,
+                "decode_tps": 4.054855817069839,
+                "evaluated_prompt_tokens": 28,
+                "file_size_bytes": 9115883936,
+                "generated_tokens": 79,
+                "kv_cache_bytes": 31195136,
+                "kv_quant": "Q8_0",
+                "load_time_ms": 426.97125,
+                "max_ctx": 2048,
+                "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+                "output_text": "A B-tree keeps data sorted and allows range queries efficiently, while a hash table only supports exact-match lookups. B-tree nodes are disk-friendly, storing many keys per node to minimize disk I/O, whereas hash tables typically require in-memory structures and can degrade with collisions. Because B-trees maintain order, they support operations like `BETWEEN` and sorting, which hash tables cannot perform.",
+                "prefill_ms": 8991.354539,
+                "prefill_tps": 3.1141025391168817,
+                "prompt_tokens": 52,
+                "quantization": "Q4_K",
+                "speculative_acceptance_pct": null,
+                "speculative_mode": null,
+                "stopped_by_eos": true,
+                "threads": 8,
+                "total_ms": 28879.6676,
+                "ttft_ms": 9344.920085,
+                "ttvat_ms": 9344.920085
+              },
+              {
+                "architecture": "minicpm5_moe",
+                "avg_tok_per_step": null,
+                "cached_prefix_tokens": 24,
+                "decode_ms": 32361.508983,
+                "decode_tps": 2.4102707954988936,
+                "evaluated_prompt_tokens": 28,
+                "file_size_bytes": 9115883936,
+                "generated_tokens": 79,
+                "kv_cache_bytes": 31195136,
+                "kv_quant": "Q8_0",
+                "load_time_ms": 426.97125,
+                "max_ctx": 2048,
+                "model_name": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+                "output_text": "A B-tree keeps data sorted and allows range queries efficiently, while a hash table only supports exact-match lookups. B-tree nodes are disk-friendly, storing many keys per node to minimize disk I/O, whereas hash tables typically require in-memory structures and can degrade with collisions. Because B-trees maintain order, they support operations like `BETWEEN` and sorting, which hash tables cannot perform.",
+                "prefill_ms": 13730.776415999999,
+                "prefill_tps": 2.039214619165495,
+                "prompt_tokens": 52,
+                "quantization": "Q4_K",
+                "speculative_acceptance_pct": null,
+                "speculative_mode": null,
+                "stopped_by_eos": true,
+                "threads": 8,
+                "total_ms": 46973.048108,
+                "ttft_ms": 13732.370974,
+                "ttvat_ms": 13732.370974
+              }
+            ]
+          },
+          "stderr": "[warmup 1] ttft=25560ms decode=3.68 tok/s\n[rep 1] prompt=52 cached=24 gen=79 prefill=3.11 tok/s ttft=9344.9ms ttvat=Some(9344.9)ms decode=4.05 tok/s\n[rep 2] prompt=52 cached=24 gen=79 prefill=2.04 tok/s ttft=13732.4ms ttvat=Some(13732.4)ms decode=2.41 tok/s",
+          "memory": {
+            "sample_count": 66,
+            "pss": {
+              "peak_kb": 7515772,
+              "median_kb": 7221048,
+              "last_kb": 7309295
+            },
+            "private_dirty": {
+              "peak_kb": 48264,
+              "median_kb": 45604,
+              "last_kb": 10268
+            },
+            "vm_rss": {
+              "peak_kb": 7522984,
+              "median_kb": 7215922,
+              "last_kb": 7161848
+            },
+            "native_heap_vmdata": {
+              "peak_kb": 101620,
+              "median_kb": 101620,
+              "last_kb": 101620
+            },
+            "vm_hwm": {
+              "peak_kb": 7524628,
+              "median_kb": 7523012,
+              "last_kb": 7524628
+            },
+            "minor_faults_max": 289070,
+            "major_faults_max": 36224
+          },
+          "telemetry_pre": {
+            "ts": 1798333032.8818624,
+            "battery_level_pct": 21,
+            "battery_temp_c": 36.1,
+            "battery_status": "2",
+            "battery_current_ua": 932812,
+            "battery_voltage_uv": 3838515,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 7236100,
+            "page_cache_kb": 8015900,
+            "cpu_freqs_khz": [
+              729000,
+              422000,
+              400000,
+              400000,
+              400000,
+              400000,
+              400000,
+              883000
+            ],
+            "battery_power_mw": 3580.61
+          },
+          "telemetry_post": {
+            "ts": 1798333184.3022273,
+            "battery_level_pct": 22,
+            "battery_temp_c": 35.9,
+            "battery_status": "2",
+            "battery_current_ua": 1046875,
+            "battery_voltage_uv": 3842421,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 7399396,
+            "page_cache_kb": 8059620,
+            "cpu_freqs_khz": [
+              2016000,
+              2016000,
+              400000,
+              400000,
+              400000,
+              400000,
+              400000,
+              883000
+            ],
+            "battery_power_mw": 4022.53
+          },
+          "telemetry_trace": []
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,612 @@
+{
+  "model_id": "lfm3-1.7b-fg",
+  "remote_model": "/data/local/tmp/hako_bench/models/LFM3-1.7B-QAD-Q4_0.gguf",
+  "threads": 5,
+  "env_vars": {
+    "POCKET_DFLASH": "0"
+  },
+  "no_prefetch": false,
+  "timestamp_utc": "2026-12-26T23:14:20Z",
+  "device_info": {
+    "serial": "adb-59290DLCQ001DP-mtzVN2._adb-tls-connect._tcp",
+    "cpus": {
+      "cpu0": {
+        "max_khz": 2246000,
+        "cur_khz": 2246000
+      },
+      "cpu1": {
+        "max_khz": 2246000,
+        "cur_khz": 2246000
+      },
+      "cpu2": {
+        "max_khz": 3052000,
+        "cur_khz": 533000
+      },
+      "cpu3": {
+        "max_khz": 3052000,
+        "cur_khz": 400000
+      },
+      "cpu4": {
+        "max_khz": 3052000,
+        "cur_khz": 400000
+      },
+      "cpu5": {
+        "max_khz": 3052000,
+        "cur_khz": 729000
+      },
+      "cpu6": {
+        "max_khz": 3052000,
+        "cur_khz": 400000
+      },
+      "cpu7": {
+        "max_khz": 3782000,
+        "cur_khz": 883000
+      }
+    },
+    "model": "Pixel 10 Pro XL",
+    "device": "mustang",
+    "hardware": "mustang",
+    "soc": "Tensor G5",
+    "android": "17",
+    "sdk": "37",
+    "build": "CP4A.261205.008.B3",
+    "kernel": "Linux localhost 6.12.81-android16-6-ge0dafbce8d5c-ab16588451-4k #1 SMP PREEMPT Tue Oct 13 08:02:15 UTC 2026 aarch64 Toybox",
+    "memtotal": "15925732",
+    "memavail": "5656996",
+    "features": "fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 sve asimdfhm dit uscat ilrcpc flagm sb paca pacg dcpodp sve2 sveaes svepmull svebitperm svesha3 svesm4 flagm2 frint svei8mm svebf16 i8mm bf16 dgh bti ecv afp wfxt",
+    "ncores": "8",
+    "df_data": "/dev/block/dm-80 239543380 146511300  92901008  62% /data/user/0",
+    "gpu": "------------RE GLES (Ganesh)------------"
+  },
+  "workloads": {
+    "F": {
+      "raw": {
+        "wall_seconds": 27.922,
+        "bench_output": {
+          "device": {
+            "arch": "aarch64",
+            "available_ram_bytes": 5776756736,
+            "cpu_brand": "aarch64 CPU",
+            "logical_cores": 6,
+            "os": "android",
+            "physical_cores": 6,
+            "recommended_threads": 5,
+            "simd_isa": "ARMv9.2 i8mm+DotProd",
+            "tier": "High",
+            "total_ram_bytes": 16307949568
+          },
+          "mode": "multiturn",
+          "model": {
+            "architecture": "lfm3",
+            "block_count": 24,
+            "context_length": 262144,
+            "embedding_length": 2048,
+            "file_name": "LFM3-1.7B-QAD-Q4_0.gguf",
+            "file_size_bytes": 1049615680,
+            "gguf_version": 3,
+            "head_count": 16,
+            "head_count_kv": null,
+            "load_time_ms": 796.3338279999999,
+            "model_name": "LFM3 1.7B QAD",
+            "parameter_count": 1728801600,
+            "path": "/data/local/tmp/hako_bench/models/LFM3-1.7B-QAD-Q4_0.gguf",
+            "quantization": "Q4_0",
+            "tensor_count": 287,
+            "vocab_size": 128000
+          },
+          "restored_disk_kv_tokens": 0,
+          "turns": [
+            {
+              "architecture": "lfm3",
+              "avg_tok_per_step": null,
+              "cached_prefix_tokens": 0,
+              "decode_ms": 2657.3766169999994,
+              "decode_tps": 12.794573333148287,
+              "evaluated_prompt_tokens": 73,
+              "file_size_bytes": 1049615680,
+              "generated_tokens": 35,
+              "kv_cache_bytes": 49020928,
+              "kv_quant": "Q8_0",
+              "load_time_ms": 796.3338279999999,
+              "max_ctx": 4096,
+              "model_name": "LFM3 1.7B QAD",
+              "output_text": "Confirmed. Codename: KESTREL-9. Port: 8443. Max KV cache: 4096 tokens. All noted for this session.",
+              "prefill_ms": 2285.7779969999997,
+              "prefill_tps": 31.93660980891838,
+              "prompt_tokens": 73,
+              "quantization": "Q4_0",
+              "speculative_acceptance_pct": null,
+              "speculative_mode": null,
+              "stopped_by_eos": true,
+              "threads": 5,
+              "total_ms": 4986.830291,
+              "ttft_ms": 2287.707632,
+              "ttvat_ms": 2287.707632
+            },
+            {
+              "architecture": "lfm3",
+              "avg_tok_per_step": null,
+              "cached_prefix_tokens": 108,
+              "decode_ms": 5225.841071,
+              "decode_tps": 20.475173000147294,
+              "evaluated_prompt_tokens": 38,
+              "file_size_bytes": 1049615680,
+              "generated_tokens": 108,
+              "kv_cache_bytes": 49020928,
+              "kv_quant": "Q8_0",
+              "load_time_ms": 796.3338279999999,
+              "max_ctx": 4096,
+              "model_name": "LFM3 1.7B QAD",
+              "output_text": "Q8_0 KV caching stores the key-value pairs for recent tokens, so the model reuses them instead of recomputing, reducing memory usage and latency. This directly supports the 4096-token KV cache limit by keeping only the most recent context in fast memory.</think>Q8_0 KV caching retains the latest key-value pairs for tokens, allowing the model to reuse them during inference. This cuts redundant computation and memory traffic, ensuring the system stays within the 4096-token KV cache ceiling.",
+              "prefill_ms": 762.76836,
+              "prefill_tps": 49.81853206391518,
+              "prompt_tokens": 146,
+              "quantization": "Q4_0",
+              "speculative_acceptance_pct": null,
+              "speculative_mode": null,
+              "stopped_by_eos": true,
+              "threads": 5,
+              "total_ms": 6031.679015,
+              "ttft_ms": 763.380183,
+              "ttvat_ms": 763.380183
+            },
+            {
+              "architecture": "lfm3",
+              "avg_tok_per_step": null,
+              "cached_prefix_tokens": 146,
+              "decode_ms": 915.0409909999998,
+              "decode_tps": 16.392708247536863,
+              "evaluated_prompt_tokens": 143,
+              "file_size_bytes": 1049615680,
+              "generated_tokens": 16,
+              "kv_cache_bytes": 49020928,
+              "kv_quant": "Q8_0",
+              "load_time_ms": 796.3338279999999,
+              "max_ctx": 4096,
+              "model_name": "LFM3 1.7B QAD",
+              "output_text": "Port: 8443. Codename: KESTREL-9.",
+              "prefill_ms": 2994.715367,
+              "prefill_tps": 47.750781785733565,
+              "prompt_tokens": 289,
+              "quantization": "Q4_0",
+              "speculative_acceptance_pct": null,
+              "speculative_mode": null,
+              "stopped_by_eos": true,
+              "threads": 5,
+              "total_ms": 3956.98068,
+              "ttft_ms": 2999.395314,
+              "ttvat_ms": 2999.395314
+            },
+            {
+              "architecture": "lfm3",
+              "avg_tok_per_step": null,
+              "cached_prefix_tokens": 305,
+              "decode_ms": 967.2944280000002,
+              "decode_tps": 15.507170894196443,
+              "evaluated_prompt_tokens": 33,
+              "file_size_bytes": 1049615680,
+              "generated_tokens": 16,
+              "kv_cache_bytes": 49020928,
+              "kv_quant": "Q8_0",
+              "load_time_ms": 796.3338279999999,
+              "max_ctx": 4096,
+              "model_name": "LFM3 1.7B QAD",
+              "output_text": "```bash\ncurl -s http://localhost:8443/health\n```",
+              "prefill_ms": 809.815105,
+              "prefill_tps": 40.750042566815296,
+              "prompt_tokens": 338,
+              "quantization": "Q4_0",
+              "speculative_acceptance_pct": null,
+              "speculative_mode": null,
+              "stopped_by_eos": true,
+              "threads": 5,
+              "total_ms": 1823.281798,
+              "ttft_ms": 810.826589,
+              "ttvat_ms": 810.826589
+            },
+            {
+              "architecture": "lfm3",
+              "avg_tok_per_step": null,
+              "cached_prefix_tokens": 354,
+              "decode_ms": 1937.4322929999998,
+              "decode_tps": 17.03285328691484,
+              "evaluated_prompt_tokens": 37,
+              "file_size_bytes": 1049615680,
+              "generated_tokens": 34,
+              "kv_cache_bytes": 49020928,
+              "kv_quant": "Q8_0",
+              "load_time_ms": 796.3338279999999,
+              "max_ctx": 4096,
+              "model_name": "LFM3 1.7B QAD",
+              "output_text": "```json\n{\n \"codename\": \"KESTREL-9\",\n \"port\": 8443,\n \"max_kv\": 4096\n}\n```",
+              "prefill_ms": 804.062683,
+              "prefill_tps": 46.0163128848998,
+              "prompt_tokens": 391,
+              "quantization": "Q4_0",
+              "speculative_acceptance_pct": null,
+              "speculative_mode": null,
+              "stopped_by_eos": true,
+              "threads": 5,
+              "total_ms": 2785.820914,
+              "ttft_ms": 805.3065369999999,
+              "ttvat_ms": 805.3065369999999
+            }
+          ]
+        },
+        "stderr": "[turn 1] prompt=73 cached=0 gen=35 prefill=31.9 tok/s decode=12.8 tok/s ttft=2288ms\n[turn 2] prompt=146 cached=108 gen=108 prefill=49.8 tok/s decode=20.5 tok/s ttft=763ms\n[turn 3] prompt=289 cached=146 gen=16 prefill=47.8 tok/s decode=16.4 tok/s ttft=2999ms\n[turn 4] prompt=338 cached=305 gen=16 prefill=40.8 tok/s decode=15.5 tok/s ttft=811ms\n[turn 5] prompt=391 cached=354 gen=34 prefill=46.0 tok/s decode=17.0 tok/s ttft=805ms",
+        "memory": {
+          "sample_count": 23,
+          "pss": {
+            "peak_kb": 1103517,
+            "median_kb": 1090944,
+            "last_kb": 1103517
+          },
+          "private_dirty": {
+            "peak_kb": 72800,
+            "median_kb": 60276,
+            "last_kb": 72800
+          },
+          "vm_rss": {
+            "peak_kb": 1127224,
+            "median_kb": 1114480,
+            "last_kb": 499892
+          },
+          "native_heap_vmdata": {
+            "peak_kb": 146224,
+            "median_kb": 131440,
+            "last_kb": 146224
+          },
+          "vm_hwm": {
+            "peak_kb": 1129300,
+            "median_kb": 1114832,
+            "last_kb": 1129300
+          },
+          "minor_faults_max": 39390,
+          "major_faults_max": 49
+        },
+        "telemetry_pre": {
+          "ts": 1798326863.2940915,
+          "battery_level_pct": 38,
+          "battery_temp_c": 35.6,
+          "battery_status": "3",
+          "battery_current_ua": -268750,
+          "battery_voltage_uv": 3793828,
+          "thermal_status": "1",
+          "thermal_skin_line": "",
+          "mem_available_kb": 5613544,
+          "page_cache_kb": 6320896,
+          "cpu_freqs_khz": [
+            729000,
+            729000,
+            400000,
+            400000,
+            400000,
+            1075000,
+            400000,
+            883000
+          ],
+          "battery_power_mw": -1019.59
+        },
+        "telemetry_post": {
+          "ts": 1798326893.6064754,
+          "battery_level_pct": 38,
+          "battery_temp_c": 35.6,
+          "battery_status": "3",
+          "battery_current_ua": -182812,
+          "battery_voltage_uv": 3795703,
+          "thermal_status": "0",
+          "thermal_skin_line": "",
+          "mem_available_kb": 5705300,
+          "page_cache_kb": 6276280,
+          "cpu_freqs_khz": [
+            422000,
+            422000,
+            400000,
+            400000,
+            400000,
+            400000,
+            400000,
+            883000
+          ],
+          "battery_power_mw": -693.9
+        },
+        "telemetry_trace": []
+      }
+    },
+    "G": {
+      "restored_disk_kv_tokens": 625,
+      "save_ttft_ms": 17060.729907999998,
+      "restore_ttft_ms": 696.241173,
+      "ttft_speedup_x": 24.5,
+      "output_exact_match": true,
+      "save_raw": {
+        "wall_seconds": 47.594,
+        "bench_output": {
+          "device": {
+            "arch": "aarch64",
+            "available_ram_bytes": 5825339392,
+            "cpu_brand": "aarch64 CPU",
+            "logical_cores": 6,
+            "os": "android",
+            "physical_cores": 6,
+            "recommended_threads": 5,
+            "simd_isa": "ARMv9.2 i8mm+DotProd",
+            "tier": "High",
+            "total_ram_bytes": 16307949568
+          },
+          "mode": "real_prompt",
+          "model": {
+            "architecture": "lfm3",
+            "block_count": 24,
+            "context_length": 262144,
+            "embedding_length": 2048,
+            "file_name": "LFM3-1.7B-QAD-Q4_0.gguf",
+            "file_size_bytes": 1049615680,
+            "gguf_version": 3,
+            "head_count": 16,
+            "head_count_kv": null,
+            "load_time_ms": 783.219792,
+            "model_name": "LFM3 1.7B QAD",
+            "parameter_count": 1728801600,
+            "path": "/data/local/tmp/hako_bench/models/LFM3-1.7B-QAD-Q4_0.gguf",
+            "quantization": "Q4_0",
+            "tensor_count": 287,
+            "vocab_size": 128000
+          },
+          "restored_disk_kv_tokens": 0,
+          "runs": [
+            {
+              "architecture": "lfm3",
+              "avg_tok_per_step": null,
+              "cached_prefix_tokens": 0,
+              "decode_ms": 8250.656856000005,
+              "decode_tps": 11.514234764340555,
+              "evaluated_prompt_tokens": 652,
+              "file_size_bytes": 1049615680,
+              "generated_tokens": 96,
+              "kv_cache_bytes": 24510464,
+              "kv_quant": "Q8_0",
+              "load_time_ms": 783.219792,
+              "max_ctx": 2048,
+              "model_name": "LFM3 1.7B QAD",
+              "output_text": "- **Predictable memory access**: Pre\u2011allocated scratch buffers avoid heap allocations and fragmentation, so the decode loop only performs fixed\u2011size, aligned loads/stores. This eliminates stop\u2011the\u2011world pauses and reduces variance in memory\u2011access latency.\n\n- **No GC/compaction churn**: On Android (often a JVM or native runtime), allocating inside the hot loop triggers garbage collection or page\u2011compaction, which can spike tail latency",
+              "prefill_ms": 17056.089856,
+              "prefill_tps": 38.22681549550111,
+              "prompt_tokens": 652,
+              "quantization": "Q4_0",
+              "speculative_acceptance_pct": null,
+              "speculative_mode": null,
+              "stopped_by_eos": false,
+              "threads": 5,
+              "total_ms": 25311.436998,
+              "ttft_ms": 17060.729907999998,
+              "ttvat_ms": 17060.729907999998
+            }
+          ]
+        },
+        "stderr": "[rep 1] prompt=652 cached=0 gen=96 prefill=38.23 tok/s ttft=17060.7ms ttvat=Some(17060.7)ms decode=11.51 tok/s",
+        "memory": {
+          "sample_count": 27,
+          "pss": {
+            "peak_kb": 1107334,
+            "median_kb": 880814,
+            "last_kb": 1107334
+          },
+          "private_dirty": {
+            "peak_kb": 75728,
+            "median_kb": 55612,
+            "last_kb": 75728
+          },
+          "vm_rss": {
+            "peak_kb": 1131084,
+            "median_kb": 904544,
+            "last_kb": 1131084
+          },
+          "native_heap_vmdata": {
+            "peak_kb": 116572,
+            "median_kb": 100372,
+            "last_kb": 116572
+          },
+          "vm_hwm": {
+            "peak_kb": 1131084,
+            "median_kb": 904544,
+            "last_kb": 1131084
+          },
+          "minor_faults_max": 38654,
+          "major_faults_max": 42
+        },
+        "telemetry_pre": {
+          "ts": 1798326896.8999383,
+          "battery_level_pct": 38,
+          "battery_temp_c": 35.6,
+          "battery_status": "3",
+          "battery_current_ua": -236718,
+          "battery_voltage_uv": 3797656,
+          "thermal_status": "0",
+          "thermal_skin_line": "",
+          "mem_available_kb": 5721880,
+          "page_cache_kb": 6276300,
+          "cpu_freqs_khz": [
+            729000,
+            422000,
+            1075000,
+            400000,
+            400000,
+            400000,
+            1075000,
+            883000
+          ],
+          "battery_power_mw": -898.97
+        },
+        "telemetry_post": {
+          "ts": 1798326947.9997635,
+          "battery_level_pct": 38,
+          "battery_temp_c": 35.5,
+          "battery_status": "3",
+          "battery_current_ua": -533593,
+          "battery_voltage_uv": 3793359,
+          "thermal_status": "0",
+          "thermal_skin_line": "",
+          "mem_available_kb": 5814908,
+          "page_cache_kb": 6075532,
+          "cpu_freqs_khz": [
+            422000,
+            422000,
+            400000,
+            400000,
+            400000,
+            400000,
+            400000,
+            883000
+          ],
+          "battery_power_mw": -2024.11
+        },
+        "telemetry_trace": []
+      },
+      "restore_raw": {
+        "wall_seconds": 6.141,
+        "bench_output": {
+          "device": {
+            "arch": "aarch64",
+            "available_ram_bytes": 5924335616,
+            "cpu_brand": "aarch64 CPU",
+            "logical_cores": 6,
+            "os": "android",
+            "physical_cores": 6,
+            "recommended_threads": 5,
+            "simd_isa": "ARMv9.2 i8mm+DotProd",
+            "tier": "High",
+            "total_ram_bytes": 16307949568
+          },
+          "mode": "real_prompt",
+          "model": {
+            "architecture": "lfm3",
+            "block_count": 24,
+            "context_length": 262144,
+            "embedding_length": 2048,
+            "file_name": "LFM3-1.7B-QAD-Q4_0.gguf",
+            "file_size_bytes": 1049615680,
+            "gguf_version": 3,
+            "head_count": 16,
+            "head_count_kv": null,
+            "load_time_ms": 493.977031,
+            "model_name": "LFM3 1.7B QAD",
+            "parameter_count": 1728801600,
+            "path": "/data/local/tmp/hako_bench/models/LFM3-1.7B-QAD-Q4_0.gguf",
+            "quantization": "Q4_0",
+            "tensor_count": 287,
+            "vocab_size": 128000
+          },
+          "restored_disk_kv_tokens": 625,
+          "runs": [
+            {
+              "architecture": "lfm3",
+              "avg_tok_per_step": null,
+              "cached_prefix_tokens": 625,
+              "decode_ms": 4638.7543,
+              "decode_tps": 20.479636095406047,
+              "evaluated_prompt_tokens": 27,
+              "file_size_bytes": 1049615680,
+              "generated_tokens": 96,
+              "kv_cache_bytes": 24510464,
+              "kv_quant": "Q8_0",
+              "load_time_ms": 493.977031,
+              "max_ctx": 2048,
+              "model_name": "LFM3 1.7B QAD",
+              "output_text": "- **Predictable memory access**: Pre\u2011allocated scratch buffers avoid heap allocations and fragmentation, so the decode loop only performs fixed\u2011size, aligned loads/stores. This eliminates stop\u2011the\u2011world pauses and reduces variance in memory\u2011access latency.\n\n- **No GC/compaction churn**: On Android (often a JVM or native runtime), allocating inside the hot loop triggers garbage collection or page\u2011compaction, which can spike tail latency",
+              "prefill_ms": 688.222943,
+              "prefill_tps": 39.23147328147124,
+              "prompt_tokens": 652,
+              "quantization": "Q4_0",
+              "speculative_acceptance_pct": null,
+              "speculative_mode": null,
+              "stopped_by_eos": false,
+              "threads": 5,
+              "total_ms": 5335.047556,
+              "ttft_ms": 696.241173,
+              "ttvat_ms": 696.241173
+            }
+          ]
+        },
+        "stderr": "[rep 1] prompt=652 cached=625 gen=96 prefill=39.23 tok/s ttft=696.2ms ttvat=Some(696.2)ms decode=20.48 tok/s",
+        "memory": {
+          "sample_count": 5,
+          "pss": {
+            "peak_kb": 1107376,
+            "median_kb": 1106760,
+            "last_kb": 1107376
+          },
+          "private_dirty": {
+            "peak_kb": 75716,
+            "median_kb": 75100,
+            "last_kb": 75716
+          },
+          "vm_rss": {
+            "peak_kb": 1130836,
+            "median_kb": 1130220,
+            "last_kb": 1130836
+          },
+          "native_heap_vmdata": {
+            "peak_kb": 117004,
+            "median_kb": 117004,
+            "last_kb": 117004
+          },
+          "vm_hwm": {
+            "peak_kb": 1130836,
+            "median_kb": 1130220,
+            "last_kb": 1130836
+          },
+          "minor_faults_max": 40340,
+          "major_faults_max": 0
+        },
+        "telemetry_pre": {
+          "ts": 1798326950.2530708,
+          "battery_level_pct": 38,
+          "battery_temp_c": 35.5,
+          "battery_status": "3",
+          "battery_current_ua": -271875,
+          "battery_voltage_uv": 3801250,
+          "thermal_status": "0",
+          "thermal_skin_line": "",
+          "mem_available_kb": 5827512,
+          "page_cache_kb": 6075524,
+          "cpu_freqs_khz": [
+            883000,
+            1036000,
+            400000,
+            400000,
+            400000,
+            400000,
+            400000,
+            883000
+          ],
+          "battery_power_mw": -1033.46
+        },
+        "telemetry_post": {
+          "ts": 1798326957.4249613,
+          "battery_level_pct": 38,
+          "battery_temp_c": 35.6,
+          "battery_status": "3",
+          "battery_current_ua": -258593,
+          "battery_voltage_uv": 3774609,
+          "thermal_status": "0",
+          "thermal_skin_line": "",
+          "mem_available_kb": 5818484,
+          "page_cache_kb": 6076912,
+          "cpu_freqs_khz": [
+            422000,
+            422000,
+            400000,
+            400000,
+            400000,
+            400000,
+            400000,
+            883000
+          ],
+          "battery_power_mw": -976.09
+        },
+        "telemetry_trace": []
+      }
+    }
+  }
+}

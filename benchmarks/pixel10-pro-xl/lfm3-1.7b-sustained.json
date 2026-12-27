@@ -1,0 +1,167 @@
+{
+  "device": {
+    "arch": "aarch64",
+    "available_ram_bytes": 5325701120,
+    "cpu_brand": "aarch64 CPU",
+    "logical_cores": 6,
+    "os": "android",
+    "physical_cores": 6,
+    "recommended_threads": 5,
+    "simd_isa": "ARMv9.2 i8mm+DotProd",
+    "tier": "High",
+    "total_ram_bytes": 16307949568
+  },
+  "mode": "sustained",
+  "model": {
+    "architecture": "lfm3",
+    "block_count": 24,
+    "context_length": 262144,
+    "embedding_length": 2048,
+    "file_name": "LFM3-1.7B-QAD-Q4_0.gguf",
+    "file_size_bytes": 1049615680,
+    "gguf_version": 3,
+    "head_count": 16,
+    "head_count_kv": null,
+    "load_time_ms": 362.796016,
+    "model_name": "LFM3 1.7B QAD",
+    "parameter_count": 1728801600,
+    "path": "/data/local/tmp/hako_bench/models/LFM3-1.7B-QAD-Q4_0.gguf",
+    "quantization": "Q4_0",
+    "tensor_count": 287,
+    "vocab_size": 128000
+  },
+  "restored_disk_kv_tokens": 0,
+  "sustained": {
+    "architecture": "lfm3",
+    "degradation_pct": -2.805136486142445,
+    "duration_sec": 308.85096771,
+    "initial_decode_tps": 13.843430641896482,
+    "intervals": [
+      {
+        "decode_tps": 13.843430641896482,
+        "elapsed_sec": 23.823686294,
+        "generated_tokens": 256,
+        "iteration": 1,
+        "prefill_tps": 25.173993326570205,
+        "ttft_ms": 5403.123780999999
+      },
+      {
+        "decode_tps": 20.365071848979756,
+        "elapsed_sec": 37.775770758,
+        "generated_tokens": 256,
+        "iteration": 2,
+        "prefill_tps": 78.38676926966586,
+        "ttft_ms": 1429.993412
+      },
+      {
+        "decode_tps": 19.606301014616367,
+        "elapsed_sec": 52.249860717,
+        "generated_tokens": 256,
+        "iteration": 3,
+        "prefill_tps": 76.39501224659111,
+        "ttft_ms": 1467.268516
+      },
+      {
+        "decode_tps": 19.15734397986503,
+        "elapsed_sec": 67.026301353,
+        "generated_tokens": 256,
+        "iteration": 4,
+        "prefill_tps": 76.5264003297129,
+        "ttft_ms": 1464.8561730000001
+      },
+      {
+        "decode_tps": 18.179730416392214,
+        "elapsed_sec": 82.662950636,
+        "generated_tokens": 256,
+        "iteration": 5,
+        "prefill_tps": 69.65533079560389,
+        "ttft_ms": 1609.212892
+      },
+      {
+        "decode_tps": 14.872573767759858,
+        "elapsed_sec": 101.602862604,
+        "generated_tokens": 256,
+        "iteration": 6,
+        "prefill_tps": 62.50539911312987,
+        "ttft_ms": 1793.39633
+      },
+      {
+        "decode_tps": 9.958095316449066,
+        "elapsed_sec": 128.962879786,
+        "generated_tokens": 256,
+        "iteration": 7,
+        "prefill_tps": 63.980841869194535,
+        "ttft_ms": 1751.891486
+      },
+      {
+        "decode_tps": 9.480803400630005,
+        "elapsed_sec": 158.864379158,
+        "generated_tokens": 256,
+        "iteration": 8,
+        "prefill_tps": 37.303108390285146,
+        "ttft_ms": 3004.04081
+      },
+      {
+        "decode_tps": 13.255085631828667,
+        "elapsed_sec": 180.79658368,
+        "generated_tokens": 256,
+        "iteration": 9,
+        "prefill_tps": 41.60271717687129,
+        "ttft_ms": 2693.4837780000003
+      },
+      {
+        "decode_tps": 11.138792761783206,
+        "elapsed_sec": 205.84533211,
+        "generated_tokens": 256,
+        "iteration": 10,
+        "prefill_tps": 52.00027554017433,
+        "ttft_ms": 2155.117163
+      },
+      {
+        "decode_tps": 15.666896852354114,
+        "elapsed_sec": 224.631798192,
+        "generated_tokens": 256,
+        "iteration": 11,
+        "prefill_tps": 44.65353405060741,
+        "ttft_ms": 2509.4054180000003
+      },
+      {
+        "decode_tps": 12.757762390996998,
+        "elapsed_sec": 246.890539459,
+        "generated_tokens": 256,
+        "iteration": 12,
+        "prefill_tps": 49.365011401226226,
+        "ttft_ms": 2270.244325
+      },
+      {
+        "decode_tps": 17.706911189235058,
+        "elapsed_sec": 263.081243352,
+        "generated_tokens": 256,
+        "iteration": 13,
+        "prefill_tps": 62.64954337625796,
+        "ttft_ms": 1788.823882
+      },
+      {
+        "decode_tps": 12.952764317361328,
+        "elapsed_sec": 285.604090791,
+        "generated_tokens": 256,
+        "iteration": 14,
+        "prefill_tps": 39.52340547647225,
+        "ttft_ms": 2835.173128
+      },
+      {
+        "decode_tps": 12.074454078883214,
+        "elapsed_sec": 308.850801303,
+        "generated_tokens": 256,
+        "iteration": 15,
+        "prefill_tps": 52.69639115013494,
+        "ttft_ms": 2126.8751319999997
+      }
+    ],
+    "max_decode_tps": 20.365071848979756,
+    "min_decode_tps": 9.480803400630005,
+    "model_name": "LFM3 1.7B QAD",
+    "stabilized_decode_tps": 14.231757765766144,
+    "total_generated_tokens": 3840
+  }
+}

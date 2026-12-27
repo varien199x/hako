@@ -1,0 +1,891 @@
+{
+  "model_id": "qwen3-4b-instruct-2507-sweep",
+  "remote_model": "/data/local/tmp/hako_bench/models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+  "threads": 6,
+  "env_vars": {},
+  "no_prefetch": false,
+  "timestamp_utc": "2026-12-26T23:08:04Z",
+  "device_info": {
+    "serial": "adb-59290DLCQ001DP-mtzVN2._adb-tls-connect._tcp",
+    "cpus": {
+      "cpu0": {
+        "max_khz": 2246000,
+        "cur_khz": 422000
+      },
+      "cpu1": {
+        "max_khz": 2246000,
+        "cur_khz": 2246000
+      },
+      "cpu2": {
+        "max_khz": 3052000,
+        "cur_khz": 400000
+      },
+      "cpu3": {
+        "max_khz": 3052000,
+        "cur_khz": 400000
+      },
+      "cpu4": {
+        "max_khz": 3052000,
+        "cur_khz": 400000
+      },
+      "cpu5": {
+        "max_khz": 3052000,
+        "cur_khz": 400000
+      },
+      "cpu6": {
+        "max_khz": 3052000,
+        "cur_khz": 400000
+      },
+      "cpu7": {
+        "max_khz": 3782000,
+        "cur_khz": 883000
+      }
+    },
+    "model": "Pixel 10 Pro XL",
+    "device": "mustang",
+    "hardware": "mustang",
+    "soc": "Tensor G5",
+    "android": "17",
+    "sdk": "37",
+    "build": "CP4A.261205.008.B3",
+    "kernel": "Linux localhost 6.12.81-android16-6-ge0dafbce8d5c-ab16588451-4k #1 SMP PREEMPT Tue Oct 13 08:02:15 UTC 2026 aarch64 Toybox",
+    "memtotal": "15925732",
+    "memavail": "5557592",
+    "features": "fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 sve asimdfhm dit uscat ilrcpc flagm sb paca pacg dcpodp sve2 sveaes svepmull svebitperm svesha3 svesm4 flagm2 frint svei8mm svebf16 i8mm bf16 dgh bti ecv afp wfxt",
+    "ncores": "8",
+    "df_data": "/dev/block/dm-80 239543380 146507392  92904916  62% /data/user/0",
+    "gpu": "------------RE GLES (Ganesh)------------"
+  },
+  "workloads": {
+    "SWEEP": {
+      "2": {
+        "summary": {
+          "count": 2,
+          "prompt_tokens": 48,
+          "generated_tokens_median": 90,
+          "ttft_ms": {
+            "median": 1580.388,
+            "min": 1552.41,
+            "max": 1608.365
+          },
+          "ttvat_ms": {
+            "median": 1580.388,
+            "min": 1552.41,
+            "max": 1608.365
+          },
+          "prefill_tps": {
+            "median": 15.835,
+            "min": 15.553,
+            "max": 16.118
+          },
+          "decode_tps": {
+            "median": 7.202,
+            "min": 7.135,
+            "max": 7.27
+          },
+          "total_ms": {
+            "median": 14079.833,
+            "min": 13935.468,
+            "max": 14224.199
+          },
+          "kv_cache_bytes": 160432128,
+          "speculative_mode": null,
+          "speculative_acceptance_pct": null,
+          "avg_tok_per_step": null
+        },
+        "raw": {
+          "wall_seconds": 51.782,
+          "bench_output": {
+            "device": {
+              "arch": "aarch64",
+              "available_ram_bytes": 5645676544,
+              "cpu_brand": "aarch64 CPU",
+              "logical_cores": 6,
+              "os": "android",
+              "physical_cores": 6,
+              "recommended_threads": 5,
+              "simd_isa": "ARMv9.2 i8mm+DotProd",
+              "tier": "High",
+              "total_ram_bytes": 16307949568
+            },
+            "mode": "real_prompt",
+            "model": {
+              "architecture": "qwen3",
+              "block_count": 36,
+              "context_length": 262144,
+              "embedding_length": 2560,
+              "file_name": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+              "file_size_bytes": 2497281120,
+              "gguf_version": 3,
+              "head_count": 32,
+              "head_count_kv": 8,
+              "load_time_ms": 818.516824,
+              "model_name": "Qwen3-4B-Instruct-2507",
+              "parameter_count": 4022468096,
+              "path": "/data/local/tmp/hako_bench/models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+              "quantization": "Q4_K",
+              "tensor_count": 398,
+              "vocab_size": 151936
+            },
+            "restored_disk_kv_tokens": 0,
+            "runs": [
+              {
+                "architecture": "qwen3",
+                "avg_tok_per_step": null,
+                "cached_prefix_tokens": 23,
+                "decode_ms": 12241.913317,
+                "decode_tps": 7.270105390830387,
+                "evaluated_prompt_tokens": 25,
+                "file_size_bytes": 2497281120,
+                "generated_tokens": 90,
+                "kv_cache_bytes": 160432128,
+                "kv_quant": "Q8_0",
+                "load_time_ms": 818.516824,
+                "max_ctx": 2048,
+                "model_name": "Qwen3-4B-Instruct-2507",
+                "output_text": "A B-tree maintains ordered data, allowing efficient range queries and sequential access, while a hash table provides fast point lookups but no ordering or range queries. B-trees are balanced, ensuring consistent performance for all operations regardless of data distribution, whereas hash tables can degrade in performance under collisions. B-trees are ideal for database indexing due to their support for ordered traversal and range scans, while hash tables are better suited for simple key-value lookups.",
+                "prefill_ms": 1551.07146,
+                "prefill_tps": 16.11789053226471,
+                "prompt_tokens": 48,
+                "quantization": "Q4_K",
+                "speculative_acceptance_pct": null,
+                "speculative_mode": null,
+                "stopped_by_eos": true,
+                "threads": 2,
+                "total_ms": 13935.468344,
+                "ttft_ms": 1552.409688,
+                "ttvat_ms": 1552.409688
+              },
+              {
+                "architecture": "qwen3",
+                "avg_tok_per_step": null,
+                "cached_prefix_tokens": 23,
+                "decode_ms": 12474.337952,
+                "decode_tps": 7.1346471726566225,
+                "evaluated_prompt_tokens": 25,
+                "file_size_bytes": 2497281120,
+                "generated_tokens": 90,
+                "kv_cache_bytes": 160432128,
+                "kv_quant": "Q8_0",
+                "load_time_ms": 818.516824,
+                "max_ctx": 2048,
+                "model_name": "Qwen3-4B-Instruct-2507",
+                "output_text": "A B-tree maintains ordered data, allowing efficient range queries and sequential access, while a hash table provides fast point lookups but no ordering or range queries. B-trees are balanced, ensuring consistent performance for all operations regardless of data distribution, whereas hash tables can degrade in performance under collisions. B-trees are ideal for database indexing due to their support for ordered traversal and range scans, while hash tables are better suited for simple key-value lookups.",
+                "prefill_ms": 1607.415262,
+                "prefill_tps": 15.552919392400295,
+                "prompt_tokens": 48,
+                "quantization": "Q4_K",
+                "speculative_acceptance_pct": null,
+                "speculative_mode": null,
+                "stopped_by_eos": true,
+                "threads": 2,
+                "total_ms": 14224.198552,
+                "ttft_ms": 1608.36547,
+                "ttvat_ms": 1608.36547
+              }
+            ]
+          },
+          "stderr": "[warmup 1] ttft=7896ms decode=6.80 tok/s\n[rep 1] prompt=48 cached=23 gen=90 prefill=16.12 tok/s ttft=1552.4ms ttvat=Some(1552.4)ms decode=7.27 tok/s\n[rep 2] prompt=48 cached=23 gen=90 prefill=15.55 tok/s ttft=1608.4ms ttvat=Some(1608.4)ms decode=7.13 tok/s",
+          "memory": {
+            "sample_count": 57,
+            "pss": {
+              "peak_kb": 2506090,
+              "median_kb": 2505789,
+              "last_kb": 67266
+            },
+            "private_dirty": {
+              "peak_kb": 61880,
+              "median_kb": 61792,
+              "last_kb": 61796
+            },
+            "vm_rss": {
+              "peak_kb": 2530000,
+              "median_kb": 2529700,
+              "last_kb": 433192
+            },
+            "native_heap_vmdata": {
+              "peak_kb": 235944,
+              "median_kb": 235944,
+              "last_kb": 235944
+            },
+            "vm_hwm": {
+              "peak_kb": 2530000,
+              "median_kb": 2529916,
+              "last_kb": 2529916
+            },
+            "minor_faults_max": 63573,
+            "major_faults_max": 781
+          },
+          "telemetry_pre": {
+            "ts": 1798326488.408042,
+            "battery_level_pct": 40,
+            "battery_temp_c": 35.7,
+            "battery_status": "3",
+            "battery_current_ua": -239062,
+            "battery_voltage_uv": 3815859,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 5543372,
+            "page_cache_kb": 4310780,
+            "cpu_freqs_khz": [
+              422000,
+              422000,
+              400000,
+              400000,
+              1075000,
+              400000,
+              400000,
+              883000
+            ],
+            "battery_power_mw": -912.23
+          },
+          "telemetry_post": {
+            "ts": 1798326541.420939,
+            "battery_level_pct": 40,
+            "battery_temp_c": 35.6,
+            "battery_status": "3",
+            "battery_current_ua": -204687,
+            "battery_voltage_uv": 3782187,
+            "thermal_status": "0",
+            "thermal_skin_line": "",
+            "mem_available_kb": 5648136,
+            "page_cache_kb": 6248916,
+            "cpu_freqs_khz": [
+              883000,
+              729000,
+              400000,
+              400000,
+              400000,
+              400000,
+              400000,
+              533000
+            ],
+            "battery_power_mw": -774.16
+          },
+          "telemetry_trace": []
+        }
+      },
+      "4": {
+        "summary": {
+          "count": 2,
+          "prompt_tokens": 48,
+          "generated_tokens_median": 90,
+          "ttft_ms": {
+            "median": 1118.022,
+            "min": 1114.817,
+            "max": 1121.227
+          },
+          "ttvat_ms": {
+            "median": 1118.022,
+            "min": 1114.817,
+            "max": 1121.227
+          },
+          "prefill_tps": {
+            "median": 22.387,
+            "min": 22.321,
+            "max": 22.453
+          },
+          "decode_tps": {
+            "median": 8.752,
+            "min": 8.538,
+            "max": 8.967
+          },
+          "total_ms": {
+            "median": 11412.842,
+            "min": 11165.114,
+            "max": 11660.571
+          },
+          "kv_cache_bytes": 160432128,
+          "speculative_mode": null,
+          "speculative_acceptance_pct": null,
+          "avg_tok_per_step": null
+        },
+        "raw": {
+          "wall_seconds": 35.453,
+          "bench_output": {
+            "device": {
+              "arch": "aarch64",
+              "available_ram_bytes": 5755432960,
+              "cpu_brand": "aarch64 CPU",
+              "logical_cores": 6,
+              "os": "android",
+              "physical_cores": 6,
+              "recommended_threads": 5,
+              "simd_isa": "ARMv9.2 i8mm+DotProd",
+              "tier": "High",
+              "total_ram_bytes": 16307949568
+            },
+            "mode": "real_prompt",
+            "model": {
+              "architecture": "qwen3",
+              "block_count": 36,
+              "context_length": 262144,
+              "embedding_length": 2560,
+              "file_name": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+              "file_size_bytes": 2497281120,
+              "gguf_version": 3,
+              "head_count": 32,
+              "head_count_kv": 8,
+              "load_time_ms": 330.152865,
+              "model_name": "Qwen3-4B-Instruct-2507",
+              "parameter_count": 4022468096,
+              "path": "/data/local/tmp/hako_bench/models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+              "quantization": "Q4_K",
+              "tensor_count": 398,
+              "vocab_size": 151936
+            },
+            "restored_disk_kv_tokens": 0,
+            "runs": [
+              {
+                "architecture": "qwen3",
+                "avg_tok_per_step": null,
+                "cached_prefix_tokens": 23,
+                "decode_ms": 9925.734461,
+                "decode_tps": 8.966590870398262,
+                "evaluated_prompt_tokens": 25,
+                "file_size_bytes": 2497281120,
+                "generated_tokens": 90,
+                "kv_cache_bytes": 160432128,
+                "kv_quant": "Q8_0",
+                "load_time_ms": 330.152865,
+                "max_ctx": 2048,
+                "model_name": "Qwen3-4B-Instruct-2507",
+                "output_text": "A B-tree maintains ordered data, allowing efficient range queries and sequential access, while a hash table provides fast point lookups but no ordering or range queries. B-trees are balanced, ensuring consistent performance for all operations regardless of data distribution, whereas hash tables can degrade in performance under collisions. B-trees are ideal for database indexing due to their support for ordered traversal and range scans, while hash tables are better suited for simple key-value lookups.",
+                "prefill_ms": 1120.015183,
+                "prefill_tps": 22.321125980664494,
+                "prompt_tokens": 48,
+                "quantization": "Q4_K",
+                "speculative_acceptance_pct": null,
+                "speculative_mode": null,
+                "stopped_by_eos": true,
+                "threads": 4,
+                "total_ms": 11165.113707,
+                "ttft_ms": 1121.2266419999999,
+                "ttvat_ms": 1121.2266419999999
+              },
+              {
+                "architecture": "qwen3",
+                "avg_tok_per_step": null,
+                "cached_prefix_tokens": 23,
+                "decode_ms": 10423.543289000001,
+                "decode_tps": 8.53836335038988,
+                "evaluated_prompt_tokens": 25,
+                "file_size_bytes": 2497281120,
+                "generated_tokens": 90,
+                "kv_cache_bytes": 160432128,
+                "kv_quant": "Q8_0",
+                "load_time_ms": 330.152865,
+                "max_ctx": 2048,
+                "model_name": "Qwen3-4B-Instruct-2507",
+                "output_text": "A B-tree maintains ordered data, allowing efficient range queries and sequential access, while a hash table provides fast point lookups but no ordering or range queries. B-trees are balanced, ensuring consistent performance for all operations regardless of data distribution, whereas hash tables can degrade in performance under collisions. B-trees are ideal for database indexing due to their support for ordered traversal and range scans, while hash tables are better suited for simple key-value lookups.",
+                "prefill_ms": 1113.428568,
+                "prefill_tps": 22.45316917357917,
+                "prompt_tokens": 48,
+                "quantization": "Q4_K",
+                "speculative_acceptance_pct": null,
+                "speculative_mode": null,
+                "stopped_by_eos": true,
+                "threads": 4,
+                "total_ms": 11660.571025,
+                "ttft_ms": 1114.817032,
+                "ttvat_ms": 1114.817032
+              }
+            ]
+          },
+          "stderr": "[warmup 1] ttft=2170ms decode=9.25 tok/s\n[rep 1] prompt=48 cached=23 gen=90 prefill=22.32 tok/s ttft=1121.2ms ttvat=Some(1121.2)ms decode=8.97 tok/s\n[rep 2] prompt=48 cached=23 gen=90 prefill=22.45 tok/s ttft=1114.8ms ttvat=Some(1114.8)ms decode=8.54 tok/s",
+          "memory": {
+            "sample_count": 31,
+            "pss": {
+              "peak_kb": 2506376,
+              "median_kb": 2506327,
+              "last_kb": 2506327
+            },
+            "private_dirty": {
+              "peak_kb": 61900,
+              "median_kb": 61852,
+              "last_kb": 61852
+            },
+            "vm_rss": {
+              "peak_kb": 2530356,
+              "median_kb": 2530308,
+              "last_kb": 2530308
+            },
+            "native_heap_vmdata": {
+              "peak_kb": 235944,
+              "median_kb": 235944,
+              "last_kb": 235944
+            },
+            "vm_hwm": {
+              "peak_kb": 2530356,
+              "median_kb": 2530308,
+              "last_kb": 2530308
+            },
+            "minor_faults_max": 62838,
+            "major_faults_max": 25
+          },
+          "telemetry_pre": {
+            "ts": 1798326542.7637198,
+            "battery_level_pct": 40,
+            "battery_temp_c": 35.6,
+            "battery_status": "3",
+            "battery_current_ua": -221093,
+            "battery_voltage_uv": 3793750,
+            "thermal_status": "0",
+            "thermal_skin_line": "",
+            "mem_available_kb": 5661228,
+            "page_cache_kb": 6248968,
+            "cpu_freqs_khz": [
+              422000,
+              422000,
+              400000,
+              400000,
+              400000,
+              400000,
+              400000,
+              533000
+            ],
+            "battery_power_mw": -838.77
+          },
+          "telemetry_post": {
+            "ts": 1798326579.5409672,
+            "battery_level_pct": 40,
+            "battery_temp_c": 35.8,
+            "battery_status": "3",
+            "battery_current_ua": -228906,
+            "battery_voltage_uv": 3777968,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 5650524,
+            "page_cache_kb": 6250472,
+            "cpu_freqs_khz": [
+              422000,
+              729000,
+              400000,
+              400000,
+              400000,
+              400000,
+              400000,
+              533000
+            ],
+            "battery_power_mw": -864.8
+          },
+          "telemetry_trace": []
+        }
+      },
+      "6": {
+        "summary": {
+          "count": 2,
+          "prompt_tokens": 48,
+          "generated_tokens_median": 90,
+          "ttft_ms": {
+            "median": 1345.179,
+            "min": 1077.812,
+            "max": 1612.545
+          },
+          "ttvat_ms": {
+            "median": 1345.179,
+            "min": 1077.812,
+            "max": 1612.545
+          },
+          "prefill_tps": {
+            "median": 19.812,
+            "min": 15.522,
+            "max": 24.102
+          },
+          "decode_tps": {
+            "median": 3.968,
+            "min": 3.637,
+            "max": 4.3
+          },
+          "total_ms": {
+            "median": 24271.183,
+            "min": 22309.352,
+            "max": 26233.014
+          },
+          "kv_cache_bytes": 160432128,
+          "speculative_mode": null,
+          "speculative_acceptance_pct": null,
+          "avg_tok_per_step": null
+        },
+        "raw": {
+          "wall_seconds": 96.641,
+          "bench_output": {
+            "device": {
+              "arch": "aarch64",
+              "available_ram_bytes": 5739495424,
+              "cpu_brand": "aarch64 CPU",
+              "logical_cores": 6,
+              "os": "android",
+              "physical_cores": 6,
+              "recommended_threads": 5,
+              "simd_isa": "ARMv9.2 i8mm+DotProd",
+              "tier": "High",
+              "total_ram_bytes": 16307949568
+            },
+            "mode": "real_prompt",
+            "model": {
+              "architecture": "qwen3",
+              "block_count": 36,
+              "context_length": 262144,
+              "embedding_length": 2560,
+              "file_name": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+              "file_size_bytes": 2497281120,
+              "gguf_version": 3,
+              "head_count": 32,
+              "head_count_kv": 8,
+              "load_time_ms": 283.67630199999996,
+              "model_name": "Qwen3-4B-Instruct-2507",
+              "parameter_count": 4022468096,
+              "path": "/data/local/tmp/hako_bench/models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+              "quantization": "Q4_K",
+              "tensor_count": 398,
+              "vocab_size": 151936
+            },
+            "restored_disk_kv_tokens": 0,
+            "runs": [
+              {
+                "architecture": "qwen3",
+                "avg_tok_per_step": null,
+                "cached_prefix_tokens": 23,
+                "decode_ms": 20698.953115,
+                "decode_tps": 4.29973436364296,
+                "evaluated_prompt_tokens": 25,
+                "file_size_bytes": 2497281120,
+                "generated_tokens": 90,
+                "kv_cache_bytes": 160432128,
+                "kv_quant": "Q8_0",
+                "load_time_ms": 283.67630199999996,
+                "max_ctx": 2048,
+                "model_name": "Qwen3-4B-Instruct-2507",
+                "output_text": "A B-tree maintains ordered data, allowing efficient range queries and sequential access, while a hash table provides fast point lookups but no ordering or range queries. B-trees are balanced, ensuring consistent performance for all operations regardless of data distribution, whereas hash tables can degrade in performance under collisions. B-trees are ideal for database indexing due to their support for ordered traversal and range scans, while hash tables are better suited for simple key-value lookups.",
+                "prefill_ms": 1037.264584,
+                "prefill_tps": 24.101854421359477,
+                "prompt_tokens": 48,
+                "quantization": "Q4_K",
+                "speculative_acceptance_pct": null,
+                "speculative_mode": null,
+                "stopped_by_eos": true,
+                "threads": 6,
+                "total_ms": 22309.352413,
+                "ttft_ms": 1077.811745,
+                "ttvat_ms": 1077.811745
+              },
+              {
+                "architecture": "qwen3",
+                "avg_tok_per_step": null,
+                "cached_prefix_tokens": 23,
+                "decode_ms": 24471.533482,
+                "decode_tps": 3.63687874588913,
+                "evaluated_prompt_tokens": 25,
+                "file_size_bytes": 2497281120,
+                "generated_tokens": 90,
+                "kv_cache_bytes": 160432128,
+                "kv_quant": "Q8_0",
+                "load_time_ms": 283.67630199999996,
+                "max_ctx": 2048,
+                "model_name": "Qwen3-4B-Instruct-2507",
+                "output_text": "A B-tree maintains ordered data, allowing efficient range queries and sequential access, while a hash table provides fast point lookups but no ordering or range queries. B-trees are balanced, ensuring consistent performance for all operations regardless of data distribution, whereas hash tables can degrade in performance under collisions. B-trees are ideal for database indexing due to their support for ordered traversal and range scans, while hash tables are better suited for simple key-value lookups.",
+                "prefill_ms": 1610.613152,
+                "prefill_tps": 15.522038901120311,
+                "prompt_tokens": 48,
+                "quantization": "Q4_K",
+                "speculative_acceptance_pct": null,
+                "speculative_mode": null,
+                "stopped_by_eos": true,
+                "threads": 6,
+                "total_ms": 26233.014239,
+                "ttft_ms": 1612.545444,
+                "ttvat_ms": 1612.545444
+              }
+            ]
+          },
+          "stderr": "[warmup 1] ttft=3451ms decode=6.74 tok/s\n[rep 1] prompt=48 cached=23 gen=90 prefill=24.10 tok/s ttft=1077.8ms ttvat=Some(1077.8)ms decode=4.30 tok/s\n[rep 2] prompt=48 cached=23 gen=90 prefill=15.52 tok/s ttft=1612.5ms ttvat=Some(1612.5)ms decode=3.64 tok/s",
+          "memory": {
+            "sample_count": 41,
+            "pss": {
+              "peak_kb": 2508235,
+              "median_kb": 2506268,
+              "last_kb": 67656
+            },
+            "private_dirty": {
+              "peak_kb": 63788,
+              "median_kb": 61836,
+              "last_kb": 61976
+            },
+            "vm_rss": {
+              "peak_kb": 2530368,
+              "median_kb": 2530180,
+              "last_kb": 82384
+            },
+            "native_heap_vmdata": {
+              "peak_kb": 235944,
+              "median_kb": 235944,
+              "last_kb": 230608
+            },
+            "vm_hwm": {
+              "peak_kb": 2530368,
+              "median_kb": 2530224,
+              "last_kb": 2530224
+            },
+            "minor_faults_max": 63480,
+            "major_faults_max": 0
+          },
+          "telemetry_pre": {
+            "ts": 1798326580.9843438,
+            "battery_level_pct": 40,
+            "battery_temp_c": 35.8,
+            "battery_status": "3",
+            "battery_current_ua": -181250,
+            "battery_voltage_uv": 3789062,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 5656116,
+            "page_cache_kb": 6250472,
+            "cpu_freqs_khz": [
+              422000,
+              729000,
+              400000,
+              400000,
+              400000,
+              400000,
+              400000,
+              533000
+            ],
+            "battery_power_mw": -686.77
+          },
+          "telemetry_post": {
+            "ts": 1798326679.7055686,
+            "battery_level_pct": 39,
+            "battery_temp_c": 36.3,
+            "battery_status": "3",
+            "battery_current_ua": -207031,
+            "battery_voltage_uv": 3803203,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 5669424,
+            "page_cache_kb": 6242092,
+            "cpu_freqs_khz": [
+              883000,
+              1036000,
+              400000,
+              400000,
+              400000,
+              1075000,
+              400000,
+              883000
+            ],
+            "battery_power_mw": -787.38
+          },
+          "telemetry_trace": []
+        }
+      },
+      "8": {
+        "summary": {
+          "count": 2,
+          "prompt_tokens": 48,
+          "generated_tokens_median": 90,
+          "ttft_ms": {
+            "median": 1629.423,
+            "min": 1615.624,
+            "max": 1643.223
+          },
+          "ttvat_ms": {
+            "median": 1629.423,
+            "min": 1615.624,
+            "max": 1643.223
+          },
+          "prefill_tps": {
+            "median": 15.876,
+            "min": 15.487,
+            "max": 16.266
+          },
+          "decode_tps": {
+            "median": 3.534,
+            "min": 3.495,
+            "max": 3.572
+          },
+          "total_ms": {
+            "median": 26990.17,
+            "min": 26738.648,
+            "max": 27241.692
+          },
+          "kv_cache_bytes": 160432128,
+          "speculative_mode": null,
+          "speculative_acceptance_pct": null,
+          "avg_tok_per_step": null
+        },
+        "raw": {
+          "wall_seconds": 155.844,
+          "bench_output": {
+            "device": {
+              "arch": "aarch64",
+              "available_ram_bytes": 5780262912,
+              "cpu_brand": "aarch64 CPU",
+              "logical_cores": 6,
+              "os": "android",
+              "physical_cores": 6,
+              "recommended_threads": 5,
+              "simd_isa": "ARMv9.2 i8mm+DotProd",
+              "tier": "High",
+              "total_ram_bytes": 16307949568
+            },
+            "mode": "real_prompt",
+            "model": {
+              "architecture": "qwen3",
+              "block_count": 36,
+              "context_length": 262144,
+              "embedding_length": 2560,
+              "file_name": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+              "file_size_bytes": 2497281120,
+              "gguf_version": 3,
+              "head_count": 32,
+              "head_count_kv": 8,
+              "load_time_ms": 395.628802,
+              "model_name": "Qwen3-4B-Instruct-2507",
+              "parameter_count": 4022468096,
+              "path": "/data/local/tmp/hako_bench/models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+              "quantization": "Q4_K",
+              "tensor_count": 398,
+              "vocab_size": 151936
+            },
+            "restored_disk_kv_tokens": 0,
+            "runs": [
+              {
+                "architecture": "qwen3",
+                "avg_tok_per_step": null,
+                "cached_prefix_tokens": 23,
+                "decode_ms": 24916.426608,
+                "decode_tps": 3.5719407682409994,
+                "evaluated_prompt_tokens": 25,
+                "file_size_bytes": 2497281120,
+                "generated_tokens": 90,
+                "kv_cache_bytes": 160432128,
+                "kv_quant": "Q8_0",
+                "load_time_ms": 395.628802,
+                "max_ctx": 2048,
+                "model_name": "Qwen3-4B-Instruct-2507",
+                "output_text": "A B-tree maintains ordered data, allowing efficient range queries and sequential access, while a hash table provides fast point lookups but no ordering or range queries. B-trees are balanced, ensuring consistent performance for all operations regardless of data distribution, whereas hash tables can degrade in performance under collisions. B-trees are ideal for database indexing due to their support for ordered traversal and range scans, while hash tables are better suited for simple key-value lookups.",
+                "prefill_ms": 1536.94672,
+                "prefill_tps": 16.266016039905406,
+                "prompt_tokens": 48,
+                "quantization": "Q4_K",
+                "speculative_acceptance_pct": null,
+                "speculative_mode": null,
+                "stopped_by_eos": true,
+                "threads": 8,
+                "total_ms": 26738.648406,
+                "ttft_ms": 1643.222709,
+                "ttvat_ms": 1643.222709
+              },
+              {
+                "architecture": "qwen3",
+                "avg_tok_per_step": null,
+                "cached_prefix_tokens": 23,
+                "decode_ms": 25463.734655,
+                "decode_tps": 3.4951668011716484,
+                "evaluated_prompt_tokens": 25,
+                "file_size_bytes": 2497281120,
+                "generated_tokens": 90,
+                "kv_cache_bytes": 160432128,
+                "kv_quant": "Q8_0",
+                "load_time_ms": 395.628802,
+                "max_ctx": 2048,
+                "model_name": "Qwen3-4B-Instruct-2507",
+                "output_text": "A B-tree maintains ordered data, allowing efficient range queries and sequential access, while a hash table provides fast point lookups but no ordering or range queries. B-trees are balanced, ensuring consistent performance for all operations regardless of data distribution, whereas hash tables can degrade in performance under collisions. B-trees are ideal for database indexing due to their support for ordered traversal and range scans, while hash tables are better suited for simple key-value lookups.",
+                "prefill_ms": 1614.283335,
+                "prefill_tps": 15.486748489539476,
+                "prompt_tokens": 48,
+                "quantization": "Q4_K",
+                "speculative_acceptance_pct": null,
+                "speculative_mode": null,
+                "stopped_by_eos": true,
+                "threads": 8,
+                "total_ms": 27241.692052000002,
+                "ttft_ms": 1615.623542,
+                "ttvat_ms": 1615.623542
+              }
+            ]
+          },
+          "stderr": "[warmup 1] ttft=5258ms decode=3.34 tok/s\n[rep 1] prompt=48 cached=23 gen=90 prefill=16.27 tok/s ttft=1643.2ms ttvat=Some(1643.2)ms decode=3.57 tok/s\n[rep 2] prompt=48 cached=23 gen=90 prefill=15.49 tok/s ttft=1615.6ms ttvat=Some(1615.6)ms decode=3.50 tok/s",
+          "memory": {
+            "sample_count": 71,
+            "pss": {
+              "peak_kb": 2508298,
+              "median_kb": 2506348,
+              "last_kb": 2506348
+            },
+            "private_dirty": {
+              "peak_kb": 63776,
+              "median_kb": 61828,
+              "last_kb": 61828
+            },
+            "vm_rss": {
+              "peak_kb": 2530136,
+              "median_kb": 2530044,
+              "last_kb": 2530044
+            },
+            "native_heap_vmdata": {
+              "peak_kb": 235944,
+              "median_kb": 235944,
+              "last_kb": 235944
+            },
+            "vm_hwm": {
+              "peak_kb": 2530136,
+              "median_kb": 2530044,
+              "last_kb": 2530044
+            },
+            "minor_faults_max": 63187,
+            "major_faults_max": 20
+          },
+          "telemetry_pre": {
+            "ts": 1798326683.2601793,
+            "battery_level_pct": 39,
+            "battery_temp_c": 36.3,
+            "battery_status": "3",
+            "battery_current_ua": -133593,
+            "battery_voltage_uv": 3805859,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 5673772,
+            "page_cache_kb": 6242092,
+            "cpu_freqs_khz": [
+              422000,
+              729000,
+              400000,
+              1075000,
+              533000,
+              400000,
+              400000,
+              883000
+            ],
+            "battery_power_mw": -508.44
+          },
+          "telemetry_post": {
+            "ts": 1798326842.411884,
+            "battery_level_pct": 38,
+            "battery_temp_c": 35.8,
+            "battery_status": "3",
+            "battery_current_ua": -201562,
+            "battery_voltage_uv": 3782578,
+            "thermal_status": "1",
+            "thermal_skin_line": "",
+            "mem_available_kb": 5680084,
+            "page_cache_kb": 6232316,
+            "cpu_freqs_khz": [
+              729000,
+              883000,
+              400000,
+              1075000,
+              400000,
+              400000,
+              400000,
+              883000
+            ],
+            "battery_power_mw": -762.42
+          },
+          "telemetry_trace": []
+        }
+      }
+    }
+  }
+}

@@ -7,6 +7,8 @@ pub mod gguf;
 pub mod hub;
 pub mod inkling2;
 pub mod iq_grids;
+pub mod lfm3;
+pub mod minicpm5;
 pub mod mmap;
 pub mod model;
 pub mod pool;
@@ -186,13 +188,14 @@ impl AdaptiveSpecController {
     }
 }
 
-/// Cached exact engine prefix state (target KV + Inkling-2 short-conv history + optional drafter KV).
+/// Cached exact engine prefix state (target KV + recurrent conv history + optional drafter KV).
 #[derive(Clone)]
 struct EnginePrefixSnapshot {
     tokens: Vec<u32>,
     pinned_system: bool,
     kv: model::KvPrefixSnapshot,
     inkling2_conv: Option<Vec<f32>>,
+    lfm3_conv: Option<Vec<f32>>,
     dspark_snap: Option<dspark::DSparkPrefixSnapshot>,
     dflash_snap: Option<model::KvPrefixSnapshot>,
 }
@@ -202,6 +205,7 @@ impl EnginePrefixSnapshot {
         self.tokens.len() * std::mem::size_of::<u32>()
             + self.kv.byte_size()
             + self.inkling2_conv.as_ref().map_or(0, |v| v.len() * std::mem::size_of::<f32>())
+            + self.lfm3_conv.as_ref().map_or(0, |v| v.len() * std::mem::size_of::<f32>())
             + self.dspark_snap.as_ref().map_or(0, |s| s.byte_size())
             + self.dflash_snap.as_ref().map_or(0, |s| s.byte_size())
     }
@@ -217,6 +221,8 @@ pub struct PocketEngine {
     model_cfg: ModelConfig,
     model: Option<TransformerModel>,
     inkling2: Option<(Box<inkling2::Inkling2Model>, Box<inkling2::Inkling2State>)>,
+    minicpm5: Option<(Box<minicpm5::MiniCpm5Model>, Box<minicpm5::MiniCpm5State>)>,
+    lfm3: Option<(Box<lfm3::Lfm3Model>, Box<lfm3::Lfm3State>)>,
     kv: model::KvCache,
     scratch: model::Scratchpad,
     sampler: sampler::Sampler,
@@ -251,22 +257,34 @@ fn auto_discover_dflash(model_path: &Path, model_cfg: &ModelConfig) -> Option<st
         }
         return None;
     }
-    // Auto-discover sibling `dflash-*.gguf` next to Muse Glimmer models (zero config in Hako APK!)
-    if model_cfg.arch_name != "muse-glimmer" {
-        return None;
-    }
+    // Auto-discover matching sibling DFlash2 drafter next to supported targets (zero config in Hako APK!)
     let dir = model_path.parent()?;
     let entries = std::fs::read_dir(dir).ok()?;
+    let mut cands: Vec<std::path::PathBuf> = Vec::new();
     for entry in entries.flatten() {
         let p = entry.path();
+        if !p.is_file() {
+            continue;
+        }
         if let Some(name) = p.file_name().and_then(|s| s.to_str()) {
             let low = name.to_ascii_lowercase();
-            if low.starts_with("dflash") && low.ends_with(".gguf") && p.is_file() {
-                return Some(p);
+            if !low.ends_with(".gguf") {
+                continue;
+            }
+            // Auto-discover sibling DFlash-2 only for Muse Glimmer (where 30B MoE verify amortizes
+            // the drafter). For LFM3-1.7B, empirical Tensor G5 benchmarking showed DFlash-2 is net
+            // slower than base decode due to the 215 MB Q6_K lm_head, so LFM3-DFlash2 remains
+            // opt-in via `POCKET_DFLASH=/path/to/LFM3-1.7B-DFlash2-Q4_0.gguf`.
+            let matched = model_cfg.arch_name == "muse-glimmer"
+                && low.starts_with("dflash")
+                && !low.contains("lfm3");
+            if matched {
+                cands.push(p);
             }
         }
     }
-    None
+    cands.sort();
+    cands.into_iter().next()
 }
 
 fn auto_discover_dspark(model_path: &Path) -> Option<std::path::PathBuf> {
@@ -320,8 +338,10 @@ impl PocketEngine {
             gguf.advise_willneed();
         }
         let tokenizer = Tokenizer::from_gguf(&gguf)?;
-        let arch_str = gguf.meta_str("general.architecture").unwrap_or("llama");
-        let (model_cfg, model, inkling2, kv, scratch, dflash, dspark, drafter_name) =
+        let arch_str = gguf
+            .meta_str("general.architecture")
+            .ok_or_else(|| PocketError::MissingMetadata("general.architecture".into()))?;
+        let (model_cfg, model, inkling2, minicpm5, lfm3, kv, scratch, dflash, dspark, drafter_name) =
             if arch_str == "inkling2" || arch_str == "inkling2_loop" {
                 let mut mcfg = ModelConfig::from_gguf(&gguf, config.context_length)?;
                 let imodel = inkling2::Inkling2Model::from_gguf(&gguf, config.context_length)?;
@@ -364,10 +384,90 @@ impl PocketEngine {
                     mcfg,
                     None,
                     Some((Box::new(imodel), Box::new(istate))),
+                    None,
+                    None,
                     kv,
                     scratch,
                     None,
                     dspark,
+                    dname,
+                )
+            } else if arch_str == "minicpm5_moe" {
+                let mut mcfg = ModelConfig::from_gguf(&gguf, config.context_length)?;
+                let mcmodel = minicpm5::MiniCpm5Model::from_gguf(&gguf, config.context_length)?;
+                mcfg.vocab_size = mcmodel.config.vocab_size;
+                mcfg.n_layer = mcmodel.config.n_layer;
+                mcfg.max_ctx = mcmodel.config.max_ctx;
+                let kv = mcmodel.new_kv_cache();
+                let mcstate = mcmodel.new_state();
+                let scratch = model::Scratchpad::new(&mcfg);
+                (
+                    mcfg,
+                    None,
+                    None,
+                    Some((Box::new(mcmodel), Box::new(mcstate))),
+                    None,
+                    kv,
+                    scratch,
+                    None,
+                    None,
+                    None,
+                )
+            } else if arch_str == "lfm3" {
+                let mut mcfg = ModelConfig::from_gguf(&gguf, config.context_length)?;
+                let lmodel = lfm3::Lfm3Model::from_gguf(&gguf, config.context_length)?;
+                mcfg.vocab_size = lmodel.config.vocab_size;
+                mcfg.n_layer = lmodel.kv_layer_count();
+                mcfg.n_head_kv = lmodel.config.n_head_kv;
+                mcfg.head_dim = lmodel.config.head_dim;
+                mcfg.max_ctx = lmodel.config.max_ctx;
+                let kv = model::KvCache::new_checked(
+                    lmodel.kv_layer_count(),
+                    lmodel.config.max_ctx,
+                    lmodel.config.kv_dim(),
+                    lmodel.config.head_dim,
+                );
+                let lstate = lfm3::Lfm3State::new(&lmodel.config);
+                let scratch = model::Scratchpad::new(&mcfg);
+                let mut dname = None;
+                let dflash = auto_discover_dflash(path_ref, &mcfg).and_then(|dp| {
+                    match dflash::DFlashDrafter::load(&dp, lmodel.config.max_ctx) {
+                        Ok(d)
+                            if d.config.n_embd == lmodel.config.n_embd
+                                && d.config
+                                    .target_layers
+                                    .iter()
+                                    .all(|&tl| tl <= lmodel.config.n_layer) =>
+                        {
+                            dname = dp.file_name().map(|s| s.to_string_lossy().into_owned());
+                            if std::env::var_os("POCKET_PROFILE").is_some() {
+                                eprintln!(
+                                    "[DFlash2/LFM3] Attached {} ({}L, block={}, taps={:?})",
+                                    dp.display(),
+                                    d.config.n_layer,
+                                    d.config.block_size,
+                                    d.config.target_layers
+                                );
+                            }
+                            Some(d)
+                        }
+                        Ok(_) => None,
+                        Err(e) => {
+                            eprintln!("[DFlash2/LFM3] Skipping {}: {e}", dp.display());
+                            None
+                        }
+                    }
+                });
+                (
+                    mcfg,
+                    None,
+                    None,
+                    None,
+                    Some((Box::new(lmodel), Box::new(lstate))),
+                    kv,
+                    scratch,
+                    dflash,
+                    None,
                     dname,
                 )
             } else {
@@ -403,7 +503,7 @@ impl PocketEngine {
                         }
                     }
                 });
-                (mcfg, Some(model), None, kv, scratch, dflash, None, dname)
+                (mcfg, Some(model), None, None, None, kv, scratch, dflash, None, dname)
             };
         let sampler = sampler::Sampler::new(SamplingParams::default().seed);
 
@@ -418,6 +518,8 @@ impl PocketEngine {
             model_cfg,
             model,
             inkling2,
+            minicpm5,
+            lfm3,
             kv,
             scratch,
             sampler,
@@ -515,6 +617,21 @@ impl PocketEngine {
                 imodel.config.kv_dim(),
                 imodel.config.head_dim,
             );
+        } else if let Some((mcmodel, mcstate)) = &mut self.minicpm5 {
+            mcmodel.resize_context(clamped);
+            mcstate.resize_context(mcmodel.config.max_ctx);
+            self.model_cfg.max_ctx = mcmodel.config.max_ctx;
+            self.kv = mcmodel.new_kv_cache();
+        } else if let Some((lmodel, lstate)) = &mut self.lfm3 {
+            lmodel.resize_context(clamped);
+            lstate.resize_context(lmodel.config.max_ctx);
+            self.model_cfg.max_ctx = lmodel.config.max_ctx;
+            self.kv = model::KvCache::new_checked(
+                lmodel.kv_layer_count(),
+                lmodel.config.max_ctx,
+                lmodel.config.kv_dim(),
+                lmodel.config.head_dim,
+            );
         } else if let Some(model) = &mut self.model {
             model.resize_context(clamped);
             self.model_cfg.max_ctx = model.config.max_ctx;
@@ -586,6 +703,12 @@ impl PocketEngine {
         if let Some((_, istate)) = &mut self.inkling2 {
             istate.clear();
         }
+        if let Some((_, mcstate)) = &mut self.minicpm5 {
+            mcstate.clear();
+        }
+        if let Some((_, lstate)) = &mut self.lfm3 {
+            lstate.clear();
+        }
         if let Some(d) = &mut self.dflash {
             d.reset_kv();
         }
@@ -647,7 +770,7 @@ impl PocketEngine {
             w.write_all(&(self.model_cfg.max_ctx as u32).to_le_bytes())?;
             let flags: [u8; 4] = [
                 if self.kv.quant_mode() == model::KvQuantMode::Q8_0 { 1 } else { 0 },
-                if self.inkling2.is_some() { 1 } else { 0 },
+                if self.inkling2.is_some() { 1 } else if self.lfm3.is_some() { 2 } else { 0 },
                 if snap.dspark_snap.is_some() { 1 } else { 0 },
                 if snap.dflash_snap.is_some() { 1 } else { 0 },
             ];
@@ -658,9 +781,9 @@ impl PocketEngine {
                 w.write_all(&t.to_le_bytes())?;
             }
             snap.kv.write_to(&mut w)?;
-            if let Some(ref conv) = snap.inkling2_conv {
+            if let Some(ref conv) = snap.inkling2_conv.as_ref().or(snap.lfm3_conv.as_ref()) {
                 w.write_all(&(conv.len() as u64).to_le_bytes())?;
-                for &v in conv {
+                for &v in *conv {
                     w.write_all(&v.to_le_bytes())?;
                 }
             }
@@ -711,12 +834,12 @@ impl PocketEngine {
             let drafter_size = u64::from_le_bytes(u8b);
 
             let expect_q8: u8 = if self.kv.quant_mode() == model::KvQuantMode::Q8_0 { 1 } else { 0 };
-            let expect_ink: u8 = if self.inkling2.is_some() { 1 } else { 0 };
+            let expect_rec: u8 = if self.inkling2.is_some() { 1 } else if self.lfm3.is_some() { 2 } else { 0 };
             if file_size != self.gguf.file_size() as u64
                 || n_layer != self.kv.n_layers()
                 || kv_dim != self.model_cfg.kv_dim()
                 || flags[0] != expect_q8
-                || flags[1] != expect_ink
+                || flags[1] != expect_rec
                 || drafter_size != self.drafter_fingerprint_bytes()
             {
                 return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "fingerprint mismatch"));
@@ -736,7 +859,7 @@ impl PocketEngine {
             if kv.prefix_len != n_toks {
                 return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "kv prefix len mismatch"));
             }
-            let inkling2_conv = if flags[1] == 1 {
+            let rec_conv = if flags[1] == 1 || flags[1] == 2 {
                 r.read_exact(&mut u8b)?;
                 let clen = u64::from_le_bytes(u8b) as usize;
                 if clen > 8 * 1024 * 1024 {
@@ -752,6 +875,8 @@ impl PocketEngine {
             } else {
                 None
             };
+            let inkling2_conv = if flags[1] == 1 { rec_conv.clone() } else { None };
+            let lfm3_conv = if flags[1] == 2 { rec_conv } else { None };
             let dspark_snap = if flags[2] == 1 {
                 Some(dspark::DSparkPrefixSnapshot::read_from(&mut r)?)
             } else {
@@ -767,6 +892,7 @@ impl PocketEngine {
                 pinned_system: true,
                 kv,
                 inkling2_conv,
+                lfm3_conv,
                 dspark_snap,
                 dflash_snap,
             })
@@ -813,6 +939,10 @@ impl PocketEngine {
             .inkling2
             .as_ref()
             .map(|(_, st)| st.snapshot_conv_hist());
+        let lfm3_conv = self
+            .lfm3
+            .as_ref()
+            .map(|(_, st)| st.snapshot_conv_hist());
         let dspark_snap = match &self.dspark {
             Some(ds) if ds.kv_len() >= prefix_len => ds.snapshot_prefix(prefix_len),
             _ => None,
@@ -826,6 +956,7 @@ impl PocketEngine {
             pinned_system,
             kv: kv_snap,
             inkling2_conv,
+            lfm3_conv,
             dspark_snap,
             dflash_snap,
         };
@@ -894,6 +1025,16 @@ impl PocketEngine {
                 return 0;
             }
         }
+        if let Some((_, lstate)) = &mut self.lfm3 {
+            let Some(ref conv) = snap.lfm3_conv else {
+                self.kv.clear();
+                return 0;
+            };
+            if !lstate.restore_conv_hist(conv) {
+                self.kv.clear();
+                return 0;
+            }
+        }
         if let Some(ds) = &mut self.dspark {
             if let Some(ref ds_snap) = snap.dspark_snap {
                 if !ds.restore_prefix(ds_snap) {
@@ -934,6 +1075,22 @@ impl PocketEngine {
             };
             return imodel.forward_token(&self.gguf, token_id, pos, &mut self.kv, istate, logits);
         }
+        if let Some((mcmodel, mcstate)) = &mut self.minicpm5 {
+            let logits = if compute_logits {
+                Some(self.scratch.logits.as_mut_slice())
+            } else {
+                None
+            };
+            return mcmodel.forward_token(&self.gguf, token_id, pos, &mut self.kv, mcstate, logits);
+        }
+        if let Some((lmodel, lstate)) = &mut self.lfm3 {
+            let logits = if compute_logits {
+                Some(self.scratch.logits.as_mut_slice())
+            } else {
+                None
+            };
+            return lmodel.forward_token(&self.gguf, token_id, pos, &mut self.kv, lstate, logits);
+        }
         self.model.as_ref().unwrap().forward_token(
             &self.gguf,
             token_id,
@@ -961,6 +1118,22 @@ impl PocketEngine {
                 imodel.forward_token(&self.gguf, tok, start_pos + i, &mut self.kv, istate, logits)?;
             }
             return Ok(());
+        }
+        if let Some((mcmodel, mcstate)) = &mut self.minicpm5 {
+            let logits = if compute_last_logits {
+                Some(self.scratch.logits.as_mut_slice())
+            } else {
+                None
+            };
+            return mcmodel.forward_batch(&self.gguf, tokens, start_pos, &mut self.kv, mcstate, logits);
+        }
+        if let Some((lmodel, lstate)) = &mut self.lfm3 {
+            let logits = if compute_last_logits {
+                Some(self.scratch.logits.as_mut_slice())
+            } else {
+                None
+            };
+            return lmodel.forward_batch(&self.gguf, tokens, start_pos, &mut self.kv, lstate, logits);
         }
         self.model.as_ref().unwrap().forward_batch(
             &self.gguf,
@@ -995,6 +1168,7 @@ impl PocketEngine {
         let prompt_str = self.tokenizer.format_chat(messages);
         let add_bos = self.tokenizer.add_bos
             && !prompt_str.starts_with("<|begin_of_text|>")
+            && !prompt_str.starts_with("<|startoftext|>")
             && !prompt_str.starts_with("<s>");
 
         // Template-agnostic exact system-prompt token boundary detection for cross-chat KV reuse.
@@ -1077,12 +1251,15 @@ impl PocketEngine {
         while common < max_common && self.kv_tokens[common] == prompt_tokens[common] {
             common += 1;
         }
-        // Inkling2 carries recurrent short-conv states per slot, so active truncation resets to 0
-        // before checking exact saved prefix snapshots (system prompt + recent turns).
-        if self.inkling2.is_some() && common < self.kv_tokens.len() {
+        // Recurrent short-conv models (Inkling2, LFM3) cannot truncate active conv state arbitrarily,
+        // so active truncation resets to 0 before checking exact saved prefix snapshots.
+        if (self.inkling2.is_some() || self.lfm3.is_some()) && common < self.kv_tokens.len() {
             common = 0;
             if let Some((_, istate)) = &mut self.inkling2 {
                 istate.clear();
+            }
+            if let Some((_, lstate)) = &mut self.lfm3 {
+                lstate.clear();
             }
         }
         // Check saved prefix snapshots (system prompt / recent turns) for a strictly longer exact match!
@@ -1113,6 +1290,9 @@ impl PocketEngine {
                 self.kv_tokens.clear();
                 self.kv.len = 0;
                 common = 0;
+                if let Some((_, lstate)) = &mut self.lfm3 {
+                    lstate.clear();
+                }
                 d.reset_kv();
             } else {
                 d.truncate_kv(common);
@@ -1238,6 +1418,53 @@ impl PocketEngine {
                         logits,
                     )?;
                 }
+            } else if let Some((mcmodel, mcstate)) = &mut self.minicpm5 {
+                let logits = if is_last_chunk {
+                    Some(self.scratch.logits.as_mut_slice())
+                } else {
+                    None
+                };
+                mcmodel.forward_batch(
+                    &self.gguf,
+                    chunk,
+                    common + p_off,
+                    &mut self.kv,
+                    mcstate,
+                    logits,
+                )?;
+            } else if let Some((lmodel, lstate)) = &mut self.lfm3 {
+                let logits = if is_last_chunk {
+                    Some(self.scratch.logits.as_mut_slice())
+                } else {
+                    None
+                };
+                if use_dflash {
+                    lmodel.forward_batch_with_taps(
+                        &self.gguf,
+                        chunk,
+                        common + p_off,
+                        &mut self.kv,
+                        lstate,
+                        is_last_chunk,
+                        false,
+                        logits,
+                        &tap_layers,
+                        Some(&mut tap_buf),
+                        false,
+                    )?;
+                    if let Some(d) = &mut self.dflash {
+                        d.inject_features(&tap_buf, common + p_off, chunk.len());
+                    }
+                } else {
+                    lmodel.forward_batch(
+                        &self.gguf,
+                        chunk,
+                        common + p_off,
+                        &mut self.kv,
+                        lstate,
+                        logits,
+                    )?;
+                }
             } else if use_dflash {
                 self.model.as_ref().unwrap().forward_batch_with_taps(
                     &self.gguf,
@@ -1278,7 +1505,7 @@ impl PocketEngine {
         // Snapshot the just-prefilled prompt prefix (excluding the final token? No — exact prompt prefix
         // if > 1 token so instant Retry or branching on Inkling-2/standard models skips full prefill).
         if self.kv_tokens.len() >= 8 {
-            let snap_len = if self.inkling2.is_none() {
+            let snap_len = if self.inkling2.is_none() && self.lfm3.is_none() {
                 self.kv_tokens.len().saturating_sub(1)
             } else {
                 self.kv_tokens.len()
@@ -1387,14 +1614,25 @@ impl PocketEngine {
                     // 1. Draft up to `eff_block - 1` tokens in ONE parallel DFlash-2 forward pass
                     let td0 = Instant::now();
                     let drafted = if eff_block >= 2 {
-                        self.dflash.as_mut().unwrap().draft_block(
-                            &self.gguf,
-                            self.model.as_ref().unwrap(),
-                            anchor_tok,
-                            anchor_pos,
-                            eff_block,
-                            p_min,
-                        )
+                        if let Some((lmodel, _)) = &self.lfm3 {
+                            self.dflash.as_mut().unwrap().draft_block_lfm3(
+                                &self.gguf,
+                                lmodel,
+                                anchor_tok,
+                                anchor_pos,
+                                eff_block,
+                                p_min,
+                            )
+                        } else {
+                            self.dflash.as_mut().unwrap().draft_block(
+                                &self.gguf,
+                                self.model.as_ref().unwrap(),
+                                anchor_tok,
+                                anchor_pos,
+                                eff_block,
+                                p_min,
+                            )
+                        }
                     } else {
                         Vec::new()
                     };
@@ -1406,18 +1644,38 @@ impl PocketEngine {
                     verify_toks.extend_from_slice(&drafted);
 
                     let tv0 = Instant::now();
-                    self.model.as_ref().unwrap().forward_batch_with_taps(
-                        &self.gguf,
-                        &verify_toks,
-                        anchor_pos,
-                        &mut self.kv,
-                        &mut self.scratch,
-                        false,
-                        true,
-                        &tap_layers,
-                        Some(&mut tap_buf),
-                        Some(&mut all_logits),
-                    )?;
+                    if let Some((lmodel, lstate)) = &mut self.lfm3 {
+                        let need_logits = verify_toks.len() * vocab;
+                        if all_logits.len() < need_logits {
+                            all_logits.resize(need_logits, 0.0);
+                        }
+                        lmodel.forward_batch_with_taps(
+                            &self.gguf,
+                            &verify_toks,
+                            anchor_pos,
+                            &mut self.kv,
+                            lstate,
+                            false,
+                            true,
+                            Some(&mut all_logits[..need_logits]),
+                            &tap_layers,
+                            Some(&mut tap_buf),
+                            true,
+                        )?;
+                    } else {
+                        self.model.as_ref().unwrap().forward_batch_with_taps(
+                            &self.gguf,
+                            &verify_toks,
+                            anchor_pos,
+                            &mut self.kv,
+                            &mut self.scratch,
+                            false,
+                            true,
+                            &tap_layers,
+                            Some(&mut tap_buf),
+                            Some(&mut all_logits),
+                        )?;
+                    }
                     verify_ns += tv0.elapsed().as_nanos() as u64;
 
                     if std::env::var_os("POCKET_DFLASH_DEBUG").is_some()
@@ -1479,8 +1737,12 @@ impl PocketEngine {
                         }
                     }
 
-                    // Truncate target KV to exact accepted prefix and inject accepted features to DFlash2
+                    // Truncate target KV (and rewind LFM3 short-conv state) to exact accepted prefix
+                    // and inject accepted features to DFlash2
                     self.kv.len = anchor_pos + accepted_in_kv;
+                    if let Some((_, lstate)) = &mut self.lfm3 {
+                        lstate.restore_conv_step(accepted_in_kv);
+                    }
                     let ti0 = Instant::now();
                     if let Some(d) = &mut self.dflash {
                         let step_drafted = verify_toks.len() - 1;
@@ -1817,6 +2079,24 @@ impl PocketEngine {
                         pos,
                         &mut self.kv,
                         istate,
+                        Some(&mut self.scratch.logits),
+                    )?;
+                } else if let Some((mcmodel, mcstate)) = &mut self.minicpm5 {
+                    mcmodel.forward_token(
+                        &self.gguf,
+                        next_id,
+                        pos,
+                        &mut self.kv,
+                        mcstate,
+                        Some(&mut self.scratch.logits),
+                    )?;
+                } else if let Some((lmodel, lstate)) = &mut self.lfm3 {
+                    lmodel.forward_token(
+                        &self.gguf,
+                        next_id,
+                        pos,
+                        &mut self.kv,
+                        lstate,
                         Some(&mut self.scratch.logits),
                     )?;
                 } else {

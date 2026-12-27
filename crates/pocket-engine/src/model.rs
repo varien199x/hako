@@ -21,6 +21,8 @@ pub enum ArchKind {
     Phi3,
     MuseGlimmer,
     Inkling2,
+    MiniCpm5,
+    Lfm3,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -71,7 +73,7 @@ impl ModelConfig {
     pub fn from_gguf(gguf: &GgufFile, ctx_override: Option<usize>) -> Result<Self> {
         let arch_name = gguf
             .meta_str("general.architecture")
-            .unwrap_or("llama")
+            .ok_or_else(|| PocketError::MissingMetadata("general.architecture".into()))?
             .to_owned();
 
         let (arch, rope_style, ffn_act) = match arch_name.as_str() {
@@ -88,15 +90,10 @@ impl ModelConfig {
             "phi3" | "phi4" => (ArchKind::Phi3, RopeStyle::NeoX, FfnActivation::SiLU),
             "muse-glimmer" => (ArchKind::MuseGlimmer, RopeStyle::Normal, FfnActivation::SiLU),
             "inkling2" | "inkling2_loop" => (ArchKind::Inkling2, RopeStyle::Normal, FfnActivation::SiLU),
+            "minicpm5_moe" => (ArchKind::MiniCpm5, RopeStyle::NeoX, FfnActivation::SiLU),
+            "lfm3" => (ArchKind::Lfm3, RopeStyle::NeoX, FfnActivation::SiLU),
             other => {
-                // Best-effort fallback to Llama-compatible if standard tensors exist
-                if gguf.tensor_info("blk.0.attn_q.weight").is_some()
-                    || gguf.tensor_info("blk.0.attn_qkv.weight").is_some()
-                {
-                    (ArchKind::Llama, RopeStyle::Normal, FfnActivation::SiLU)
-                } else {
-                    return Err(PocketError::UnsupportedArch(other.to_owned()));
-                }
+                return Err(PocketError::UnsupportedArch(other.to_owned()));
             }
         };
 
@@ -111,9 +108,16 @@ impl ModelConfig {
         let n_head = gguf
             .meta_usize_or_first(&k("attention.head_count"))
             .ok_or_else(|| PocketError::MissingMetadata(k("attention.head_count")))?;
-        let n_head_kv = gguf
-            .meta_usize_or_first(&k("attention.head_count_kv"))
-            .unwrap_or(n_head);
+        let n_head_kv = {
+            let first = gguf.meta_usize_or_first(&k("attention.head_count_kv"));
+            match first {
+                Some(v) if v > 0 => v,
+                _ => gguf
+                    .meta_usize_array(&k("attention.head_count_kv"))
+                    .and_then(|arr| arr.into_iter().find(|&v| v > 0))
+                    .unwrap_or(n_head),
+            }
+        };
         let head_dim = gguf
             .meta_usize(&k("attention.key_length"))
             .unwrap_or(n_embd / n_head);

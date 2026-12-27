@@ -21,6 +21,8 @@ pub enum ChatTemplate {
     Phi3,
     MuseGlimmer,
     Inkling2,
+    Lfm3,
+    MiniCpm5,
     Raw,
 }
 
@@ -34,6 +36,8 @@ impl ChatTemplate {
             Self::Phi3 => "Phi-3",
             Self::MuseGlimmer => "Muse-ATEM",
             Self::Inkling2 => "Inkling-2",
+            Self::Lfm3 => "LFM3",
+            Self::MiniCpm5 => "MiniCPM5",
             Self::Raw => "Raw",
         }
     }
@@ -575,6 +579,66 @@ impl Tokenizer {
                 s.push_str("<|im_start|>assistant\n");
                 s
             }
+            ChatTemplate::Lfm3 => {
+                let think_mode = std::env::var("POCKET_THINK").ok().as_deref() == Some("1");
+                let mut s = String::from("<|startoftext|>");
+                for m in messages {
+                    s.push_str("<|im_start|>");
+                    s.push_str(&m.role);
+                    s.push('\n');
+                    if m.role == "assistant" && !think_mode && !m.content.starts_with("<think>") {
+                        s.push_str("<think></think>");
+                    }
+                    s.push_str(&m.content);
+                    s.push_str("<|im_end|>\n");
+                }
+                // LFM3 supports both direct non-thinking (`<think></think>`) and thinking (`<think>`) modes.
+                if think_mode {
+                    s.push_str("<|im_start|>assistant\n<think>");
+                } else {
+                    s.push_str("<|im_start|>assistant\n<think></think>");
+                }
+                s
+            }
+            ChatTemplate::MiniCpm5 => {
+                // Official MiniCPM5-15B-A2.5B ChatML template with explicit thinking / non-thinking
+                // mode support (`enable_thinking=false` -> `<think>\n\n</think>\n\n`,
+                // `enable_thinking=true` -> `<think>\n` when `POCKET_THINK=1` or user ends with `/think`).
+                let env_think = std::env::var("POCKET_THINK").ok().as_deref() == Some("1");
+                let last_user_think = messages
+                    .iter()
+                    .rev()
+                    .find(|m| m.role == "user")
+                    .is_some_and(|m| m.content.trim_end().ends_with("/think"));
+                let think_mode = env_think || last_user_think;
+
+                let mut s = String::new();
+                for m in messages {
+                    s.push_str("<|im_start|>");
+                    s.push_str(&m.role);
+                    s.push('\n');
+                    if m.role == "assistant" {
+                        if !m.content.contains("<think>") && !m.content.contains("</think>") {
+                            s.push_str("<think>\n\n</think>\n\n");
+                            s.push_str(m.content.trim_start_matches('\n'));
+                        } else {
+                            s.push_str(&m.content);
+                        }
+                    } else if m.role == "user" && last_user_think && m.content.trim_end().ends_with("/think") {
+                        let stripped = m.content.trim_end().trim_end_matches("/think").trim_end();
+                        s.push_str(stripped);
+                    } else {
+                        s.push_str(&m.content);
+                    }
+                    s.push_str("<|im_end|>\n");
+                }
+                if think_mode {
+                    s.push_str("<|im_start|>assistant\n<think>\n");
+                } else {
+                    s.push_str("<|im_start|>assistant\n<think>\n\n</think>\n\n");
+                }
+                s
+            }
             ChatTemplate::Llama3 => {
                 let mut s = String::from("<|begin_of_text|>");
                 for m in messages {
@@ -785,6 +849,12 @@ fn detect_chat_template(gguf: &GgufFile, token_to_id: &HashMap<String, u32>) -> 
         }
         if arch == "inkling2" || arch == "inkling2_loop" {
             return ChatTemplate::Inkling2;
+        }
+        if arch == "lfm3" {
+            return ChatTemplate::Lfm3;
+        }
+        if arch == "minicpm5_moe" {
+            return ChatTemplate::MiniCpm5;
         }
     }
     if let Some(tmpl) = gguf.meta_str("tokenizer.chat_template") {

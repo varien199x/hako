@@ -211,6 +211,10 @@ pub fn matvec_ffn_gated(
                         unsafe { neon_dotprod_vec_dot_iq2_xs_q8_k_pair(rg, ru, q8_k) }
                     } else if has_dotprod && t_gate == GgmlType::Q4K && t_up == GgmlType::Q4K {
                         unsafe { neon_dotprod_vec_dot_q4_k_q8_k_pair(rg, ru, q8_k) }
+                    } else if has_dotprod && t_gate == GgmlType::Q6K && t_up == GgmlType::Q6K {
+                        unsafe { neon_dotprod_vec_dot_q6_k_q8_k_pair(rg, ru, q8_k) }
+                    } else if has_dotprod && t_gate == GgmlType::Q4_0 && t_up == GgmlType::Q4_0 {
+                        unsafe { neon_dotprod_vec_dot_q4_0_q8_0_pair(rg, ru, q8_0) }
                     } else {
                         (
                             eval_row_prequant(t_gate, rg, x, q8_0, q8_k),
@@ -335,7 +339,13 @@ fn eval_chunk_prequant(
     {
         if matches!(
             w_type,
-            GgmlType::IQ2S | GgmlType::IQ2XS | GgmlType::IQ3S | GgmlType::Q4K | GgmlType::IQ4XS
+            GgmlType::IQ2S
+                | GgmlType::IQ2XS
+                | GgmlType::IQ3S
+                | GgmlType::Q4K
+                | GgmlType::Q6K
+                | GgmlType::Q4_0
+                | GgmlType::IQ4XS
         ) && std::arch::is_aarch64_feature_detected!("dotprod")
         {
             let n = out_chunk.len();
@@ -370,6 +380,20 @@ fn eval_chunk_prequant(
                             &w_bytes[s0..s0 + row_bytes],
                             &w_bytes[s1..s1 + row_bytes],
                             q8_k,
+                        )
+                    },
+                    GgmlType::Q6K => unsafe {
+                        neon_dotprod_vec_dot_q6_k_q8_k_pair(
+                            &w_bytes[s0..s0 + row_bytes],
+                            &w_bytes[s1..s1 + row_bytes],
+                            q8_k,
+                        )
+                    },
+                    GgmlType::Q4_0 => unsafe {
+                        neon_dotprod_vec_dot_q4_0_q8_0_pair(
+                            &w_bytes[s0..s0 + row_bytes],
+                            &w_bytes[s1..s1 + row_bytes],
+                            q8_0,
                         )
                     },
                     _ => unsafe {
@@ -509,7 +533,13 @@ pub fn matvec_with_prequant(
     let row_bytes = (ncols / w_type.block_size()) * w_type.type_size();
 
     match w_type {
-        GgmlType::Q4K | GgmlType::IQ2S | GgmlType::IQ2XS | GgmlType::IQ3S | GgmlType::IQ4XS => {
+        GgmlType::Q4K
+        | GgmlType::Q6K
+        | GgmlType::Q4_0
+        | GgmlType::IQ2S
+        | GgmlType::IQ2XS
+        | GgmlType::IQ3S
+        | GgmlType::IQ4XS => {
             #[cfg(target_arch = "x86_64")]
             {
                 if matches!(w_type, GgmlType::Q4K | GgmlType::IQ2S)
@@ -569,6 +599,10 @@ pub fn matvec_with_prequant(
             }
             if w_type == GgmlType::Q4K {
                 par_rows(out, w_bytes, row_bytes, |row| vec_dot_q4_k_q8_k(row, q8_k));
+            } else if w_type == GgmlType::Q6K {
+                par_rows(out, w_bytes, row_bytes, |row| vec_dot_q6_k_q8_k(row, q8_k));
+            } else if w_type == GgmlType::Q4_0 {
+                par_rows(out, w_bytes, row_bytes, |row| vec_dot_q4_0_q8_0(row, q8_0));
             } else if w_type == GgmlType::IQ2S {
                 par_rows(out, w_bytes, row_bytes, |row| vec_dot_iq2_s_q8_k(row, q8_k));
             } else if w_type == GgmlType::IQ2XS {
@@ -582,9 +616,6 @@ pub fn matvec_with_prequant(
         GgmlType::Q2_0 => {
             par_rows(out, w_bytes, row_bytes, |row| vec_dot_q2_0_q8_0(row, q8_0));
         }
-        GgmlType::Q4_0 => {
-            par_rows(out, w_bytes, row_bytes, |row| vec_dot_q4_0_q8_0(row, q8_0));
-        }
         GgmlType::Q8_0 => {
             par_rows(out, w_bytes, row_bytes, |row| vec_dot_q8_0_q8_0(row, q8_0));
         }
@@ -593,9 +624,6 @@ pub fn matvec_with_prequant(
         }
         GgmlType::IQ4NL => {
             par_rows(out, w_bytes, row_bytes, |row| vec_dot_iq4_nl_q8_0(row, q8_0));
-        }
-        GgmlType::Q6K => {
-            par_rows(out, w_bytes, row_bytes, |row| vec_dot_q6_k_q8_k(row, q8_k));
         }
         GgmlType::Q5K => {
             par_rows(out, w_bytes, row_bytes, |row| vec_dot_q5_k_q8_k(row, q8_k));
@@ -4635,6 +4663,145 @@ unsafe fn neon_dotprod_vec_dot_q4_k_q8_k_pair(w_a: &[u8], w_b: &[u8], xq: &[Bloc
     (vaddvq_f32(acc_fa) - sum_min_fa, vaddvq_f32(acc_fb) - sum_min_fb)
 }
 
+/// 2-row ARM64 `dotprod` `Q4_0 × Q8_0` kernel (accelerates LFM3-1.7B QAD + DFlash2 on Tensor G5!).
+#[cfg(target_arch = "aarch64")]
+#[target_feature(enable = "dotprod")]
+unsafe fn neon_dotprod_vec_dot_q4_0_q8_0_pair(w_a: &[u8], w_b: &[u8], xq: &[BlockQ8_0]) -> (f32, f32) {
+    use std::arch::aarch64::*;
+    let mask = vdupq_n_u8(0x0F);
+    let off = vdupq_n_s8(8);
+    let zero = vdupq_n_s32(0);
+    let mut acc_fa = vdupq_n_f32(0.0);
+    let mut acc_fb = vdupq_n_f32(0.0);
+    let nb = xq.len();
+    let ptr_a = w_a.as_ptr();
+    let ptr_b = w_b.as_ptr();
+
+    for b in 0..nb {
+        let ba = ptr_a.add(b * 18);
+        let bb = ptr_b.add(b * 18);
+        if b + 4 < nb {
+            aarch64_prfm(ba.add(72));
+            aarch64_prfm(bb.add(72));
+        }
+        let xb = xq.get_unchecked(b);
+        let da = read_f16_le(std::slice::from_raw_parts(ba, 2)) * xb.d;
+        let db = read_f16_le(std::slice::from_raw_parts(bb, 2)) * xb.d;
+        let xp = xb.qs.as_ptr();
+        let x0 = vld1q_s8(xp);
+        let x1 = vld1q_s8(xp.add(16));
+
+        let ra = vld1q_u8(ba.add(2));
+        let la = vsubq_s8(vreinterpretq_s8_u8(vandq_u8(ra, mask)), off);
+        let ha = vsubq_s8(vreinterpretq_s8_u8(vshrq_n_u8::<4>(ra)), off);
+        let pa = vdotq_s32(vdotq_s32(zero, la, x0), ha, x1);
+        acc_fa = vfmaq_f32(acc_fa, vdupq_n_f32(da), vcvtq_f32_s32(pa));
+
+        let rb = vld1q_u8(bb.add(2));
+        let lb = vsubq_s8(vreinterpretq_s8_u8(vandq_u8(rb, mask)), off);
+        let hb = vsubq_s8(vreinterpretq_s8_u8(vshrq_n_u8::<4>(rb)), off);
+        let pb = vdotq_s32(vdotq_s32(zero, lb, x0), hb, x1);
+        acc_fb = vfmaq_f32(acc_fb, vdupq_n_f32(db), vcvtq_f32_s32(pb));
+    }
+    (vaddvq_f32(acc_fa), vaddvq_f32(acc_fb))
+}
+
+/// 2-row ARM64 `dotprod` `Q6_K × Q8_K` kernel (accelerates LFM3 tied lm_head + MiniCPM5 + Qwen3 on ARM64!).
+#[cfg(target_arch = "aarch64")]
+#[target_feature(enable = "dotprod")]
+unsafe fn neon_dotprod_vec_dot_q6_k_q8_k_pair(w_a: &[u8], w_b: &[u8], xq: &[BlockQ8K]) -> (f32, f32) {
+    use std::arch::aarch64::*;
+    let mask_lo = vdupq_n_u8(0x0F);
+    let mask_2b = vdupq_n_u8(0x03);
+    let zero = vdupq_n_s32(0);
+    let mut acc_fa = vdupq_n_f32(0.0);
+    let mut acc_fb = vdupq_n_f32(0.0);
+    let mut bias_fa = 0.0f32;
+    let mut bias_fb = 0.0f32;
+    let nb = xq.len();
+    let ptr_a = w_a.as_ptr();
+    let ptr_b = w_b.as_ptr();
+
+    for b in 0..nb {
+        let ba = ptr_a.add(b * 210);
+        let bb = ptr_b.add(b * 210);
+        if b + 2 < nb {
+            aarch64_prfm(ba.add(420));
+            aarch64_prfm(ba.add(484));
+            aarch64_prfm(ba.add(548));
+            aarch64_prfm(bb.add(420));
+            aarch64_prfm(bb.add(484));
+            aarch64_prfm(bb.add(548));
+        }
+        let xb = xq.get_unchecked(b);
+        let sc_a = std::slice::from_raw_parts(ba.add(192), 16);
+        let sc_b = std::slice::from_raw_parts(bb.add(192), 16);
+        let da = read_f16_le(std::slice::from_raw_parts(ba.add(208), 2)) * xb.d;
+        let db = read_f16_le(std::slice::from_raw_parts(bb.add(208), 2)) * xb.d;
+
+        let mut bsum_sca = 0i32;
+        let mut bsum_scb = 0i32;
+        for g in 0..16 {
+            let bs = xb.bsums[g] as i32;
+            bsum_sca += (sc_a[g] as i8 as i32) * bs;
+            bsum_scb += (sc_b[g] as i8 as i32) * bs;
+        }
+
+        let qla = ba;
+        let qha = ba.add(128);
+        let qlb = bb;
+        let qhb = bb.add(128);
+        let mut acc_a = zero;
+        let mut acc_b = zero;
+
+        for h in 0..2 {
+            let qla_p = qla.add(h * 64);
+            let qha_p = qha.add(h * 32);
+            let qlb_p = qlb.add(h * 64);
+            let qhb_p = qhb.add(h * 32);
+            let sca_h = &sc_a[h * 8..(h + 1) * 8];
+            let scb_h = &sc_b[h * 8..(h + 1) * 8];
+            let x_p = xb.qs.as_ptr().add(h * 128);
+            for sub in 0..2usize {
+                let off = sub * 16;
+                let x0 = vld1q_s8(x_p.add(off));
+                let x1 = vld1q_s8(x_p.add(32 + off));
+                let x2 = vld1q_s8(x_p.add(64 + off));
+                let x3 = vld1q_s8(x_p.add(96 + off));
+
+                let ql0a = vld1q_u8(qla_p.add(off));
+                let ql1a = vld1q_u8(qla_p.add(32 + off));
+                let qhva = vld1q_u8(qha_p.add(off));
+                let q1a = vreinterpretq_s8_u8(vorrq_u8(vandq_u8(ql0a, mask_lo), vshlq_n_u8::<4>(vandq_u8(qhva, mask_2b))));
+                let q2a = vreinterpretq_s8_u8(vorrq_u8(vandq_u8(ql1a, mask_lo), vshlq_n_u8::<4>(vandq_u8(vshrq_n_u8::<2>(qhva), mask_2b))));
+                let q3a = vreinterpretq_s8_u8(vorrq_u8(vshrq_n_u8::<4>(ql0a), vshlq_n_u8::<4>(vandq_u8(vshrq_n_u8::<4>(qhva), mask_2b))));
+                let q4a = vreinterpretq_s8_u8(vorrq_u8(vshrq_n_u8::<4>(ql1a), vshlq_n_u8::<4>(vandq_u8(vshrq_n_u8::<6>(qhva), mask_2b))));
+                acc_a = vmlaq_s32(acc_a, vdotq_s32(zero, q1a, x0), vdupq_n_s32(sca_h[sub] as i8 as i32));
+                acc_a = vmlaq_s32(acc_a, vdotq_s32(zero, q2a, x1), vdupq_n_s32(sca_h[sub + 2] as i8 as i32));
+                acc_a = vmlaq_s32(acc_a, vdotq_s32(zero, q3a, x2), vdupq_n_s32(sca_h[sub + 4] as i8 as i32));
+                acc_a = vmlaq_s32(acc_a, vdotq_s32(zero, q4a, x3), vdupq_n_s32(sca_h[sub + 6] as i8 as i32));
+
+                let ql0b = vld1q_u8(qlb_p.add(off));
+                let ql1b = vld1q_u8(qlb_p.add(32 + off));
+                let qhvb = vld1q_u8(qhb_p.add(off));
+                let q1b = vreinterpretq_s8_u8(vorrq_u8(vandq_u8(ql0b, mask_lo), vshlq_n_u8::<4>(vandq_u8(qhvb, mask_2b))));
+                let q2b = vreinterpretq_s8_u8(vorrq_u8(vandq_u8(ql1b, mask_lo), vshlq_n_u8::<4>(vandq_u8(vshrq_n_u8::<2>(qhvb), mask_2b))));
+                let q3b = vreinterpretq_s8_u8(vorrq_u8(vshrq_n_u8::<4>(ql0b), vshlq_n_u8::<4>(vandq_u8(vshrq_n_u8::<4>(qhvb), mask_2b))));
+                let q4b = vreinterpretq_s8_u8(vorrq_u8(vshrq_n_u8::<4>(ql1b), vshlq_n_u8::<4>(vandq_u8(vshrq_n_u8::<6>(qhvb), mask_2b))));
+                acc_b = vmlaq_s32(acc_b, vdotq_s32(zero, q1b, x0), vdupq_n_s32(scb_h[sub] as i8 as i32));
+                acc_b = vmlaq_s32(acc_b, vdotq_s32(zero, q2b, x1), vdupq_n_s32(scb_h[sub + 2] as i8 as i32));
+                acc_b = vmlaq_s32(acc_b, vdotq_s32(zero, q3b, x2), vdupq_n_s32(scb_h[sub + 4] as i8 as i32));
+                acc_b = vmlaq_s32(acc_b, vdotq_s32(zero, q4b, x3), vdupq_n_s32(scb_h[sub + 6] as i8 as i32));
+            }
+        }
+        acc_fa = vfmaq_f32(acc_fa, vdupq_n_f32(da), vcvtq_f32_s32(acc_a));
+        acc_fb = vfmaq_f32(acc_fb, vdupq_n_f32(db), vcvtq_f32_s32(acc_b));
+        bias_fa += da * ((32 * bsum_sca) as f32);
+        bias_fb += db * ((32 * bsum_scb) as f32);
+    }
+    (vaddvq_f32(acc_fa) - bias_fa, vaddvq_f32(acc_fb) - bias_fb)
+}
+
 #[cfg(target_arch = "aarch64")]
 #[target_feature(enable = "dotprod")]
 unsafe fn neon_dotprod_matmat_iq2_s_tile<const K: usize>(
@@ -6713,6 +6880,98 @@ pub fn moe_inkling2_gate_up_situ(
     });
 }
 
+/// Fused MoE Pass 1 for separate 3D `gate_exps` and `up_exps` banks (MiniCPM5-15B-A2.5B):
+/// quantizes `x` ONCE and evaluates all `k_used * n_ff_exp` rows with `SiLU(gate) * up` in ONE barrier!
+#[allow(clippy::too_many_arguments)]
+pub fn moe_swiglu_gate_up(
+    g_type: GgmlType,
+    w_gate_all: &[u8],
+    g_expert_bytes: usize,
+    g_row_bytes: usize,
+    u_type: GgmlType,
+    w_up_all: &[u8],
+    u_expert_bytes: usize,
+    u_row_bytes: usize,
+    n_ff_exp: usize,
+    top_idx: &[usize],
+    x: &[f32],
+    act_cache: &mut ActivationCache,
+    out_all: &mut [f32],
+) {
+    let k_used = top_idx.len();
+    let total = k_used * n_ff_exp;
+    let need_q8_0 = uses_q8_0(g_type) || uses_q8_0(u_type);
+    let need_q8_k = uses_q8_k(g_type) || uses_q8_k(u_type);
+    if need_q8_0 {
+        quantize_row_q8_0(x, &mut act_cache.q8_0);
+    }
+    if need_q8_k {
+        quantize_row_q8_k(x, &mut act_cache.q8_k);
+    }
+    let q8_0 = &act_cache.q8_0;
+    let q8_k = &act_cache.q8_k;
+    let po = SyncMutPtr(out_all.as_mut_ptr());
+
+    #[cfg(target_arch = "x86_64")]
+    let has_avx512 = std::arch::is_x86_feature_detected!("avx512f")
+        && std::arch::is_x86_feature_detected!("avx512bw")
+        && std::arch::is_x86_feature_detected!("avx512vl")
+        && std::arch::is_x86_feature_detected!("f16c");
+    #[cfg(target_arch = "aarch64")]
+    let has_dotprod = std::arch::is_aarch64_feature_detected!("dotprod");
+
+    pool::parallel_for_range(total, 64, 1, |start, end| {
+        for idx in start..end {
+            let j = idx / n_ff_exp;
+            let r = idx - j * n_ff_exp;
+            let e = top_idx[j];
+            let g_off = e * g_expert_bytes + r * g_row_bytes;
+            let u_off = e * u_expert_bytes + r * u_row_bytes;
+            let rg = &w_gate_all[g_off..g_off + g_row_bytes];
+            let ru = &w_up_all[u_off..u_off + u_row_bytes];
+            let (g, u) = {
+                #[cfg(target_arch = "x86_64")]
+                {
+                    if has_avx512 && g_type == GgmlType::Q4K && u_type == GgmlType::Q4K {
+                        unsafe { avx512_vec_dot_q4_k_q8_k_pair(rg, ru, q8_k) }
+                    } else {
+                        (
+                            eval_row_prequant(g_type, rg, x, q8_0, q8_k),
+                            eval_row_prequant(u_type, ru, x, q8_0, q8_k),
+                        )
+                    }
+                }
+                #[cfg(target_arch = "aarch64")]
+                {
+                    if has_dotprod && g_type == GgmlType::Q4K && u_type == GgmlType::Q4K {
+                        unsafe { neon_dotprod_vec_dot_q4_k_q8_k_pair(rg, ru, q8_k) }
+                    } else if has_dotprod && g_type == GgmlType::Q6K && u_type == GgmlType::Q6K {
+                        unsafe { neon_dotprod_vec_dot_q6_k_q8_k_pair(rg, ru, q8_k) }
+                    } else if has_dotprod && g_type == GgmlType::Q4_0 && u_type == GgmlType::Q4_0 {
+                        unsafe { neon_dotprod_vec_dot_q4_0_q8_0_pair(rg, ru, q8_0) }
+                    } else {
+                        (
+                            eval_row_prequant(g_type, rg, x, q8_0, q8_k),
+                            eval_row_prequant(u_type, ru, x, q8_0, q8_k),
+                        )
+                    }
+                }
+                #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+                {
+                    (
+                        eval_row_prequant(g_type, rg, x, q8_0, q8_k),
+                        eval_row_prequant(u_type, ru, x, q8_0, q8_k),
+                    )
+                }
+            };
+            let val = (g / (1.0 + (-g).exp())) * u;
+            unsafe {
+                *po.ptr().add(idx) = val;
+            }
+        }
+    });
+}
+
 /// Fused Inkling-2 MoE Pass 2: compute weighted sum across all `k_used` experts' `W_down[e]` in ONE thread-pool barrier!
 #[allow(clippy::too_many_arguments)]
 pub fn moe_inkling2_down_weighted_sum(
@@ -6731,6 +6990,11 @@ pub fn moe_inkling2_down_weighted_sum(
 ) {
     let k_used = top_idx.len();
     let po = SyncMutPtr(out_sum.as_mut_ptr());
+    #[cfg(target_arch = "x86_64")]
+    let has_avx512 = std::arch::is_x86_feature_detected!("avx512f")
+        && std::arch::is_x86_feature_detected!("avx512bw")
+        && std::arch::is_x86_feature_detected!("avx512vl")
+        && std::arch::is_x86_feature_detected!("f16c");
     #[cfg(target_arch = "aarch64")]
     let has_dotprod = std::arch::is_aarch64_feature_detected!("dotprod");
 
@@ -6745,28 +7009,76 @@ pub fn moe_inkling2_down_weighted_sum(
             let q0 = &q8_0_all[j];
             let qk = &q8_k_all[j];
             let base = e * expert_bytes;
-            #[cfg(target_arch = "aarch64")]
-            if has_dotprod && matches!(dn_type, GgmlType::IQ4NL | GgmlType::Q2_0) {
+            #[cfg(target_arch = "x86_64")]
+            if has_avx512 && dn_type == GgmlType::Q4K {
                 let mut i = 0;
                 while i + 2 <= len {
                     let s0 = base + (start + i) * row_bytes;
                     let s1 = s0 + row_bytes;
-                    let (v0, v1) = if dn_type == GgmlType::IQ4NL {
-                        unsafe {
+                    let (v0, v1) = unsafe {
+                        avx512_vec_dot_q4_k_q8_k_pair(
+                            &w_all[s0..s0 + row_bytes],
+                            &w_all[s1..s1 + row_bytes],
+                            qk,
+                        )
+                    };
+                    out_sl[i] += ew * v0;
+                    out_sl[i + 1] += ew * v1;
+                    i += 2;
+                }
+                if i < len {
+                    let s0 = base + (start + i) * row_bytes;
+                    out_sl[i] += ew * eval_row_prequant(dn_type, &w_all[s0..s0 + row_bytes], x, q0, qk);
+                }
+                continue;
+            }
+            #[cfg(target_arch = "aarch64")]
+            if has_dotprod
+                && matches!(
+                    dn_type,
+                    GgmlType::IQ4NL | GgmlType::Q2_0 | GgmlType::Q4K | GgmlType::Q6K | GgmlType::Q4_0
+                )
+            {
+                let mut i = 0;
+                while i + 2 <= len {
+                    let s0 = base + (start + i) * row_bytes;
+                    let s1 = s0 + row_bytes;
+                    let (v0, v1) = match dn_type {
+                        GgmlType::IQ4NL => unsafe {
                             neon_dotprod_vec_dot_iq4_nl_q8_0_pair(
                                 &w_all[s0..s0 + row_bytes],
                                 &w_all[s1..s1 + row_bytes],
                                 q0,
                             )
-                        }
-                    } else {
-                        unsafe {
+                        },
+                        GgmlType::Q2_0 => unsafe {
                             neon_dotprod_vec_dot_q2_0_q8_0_pair(
                                 &w_all[s0..s0 + row_bytes],
                                 &w_all[s1..s1 + row_bytes],
                                 q0,
                             )
-                        }
+                        },
+                        GgmlType::Q4K => unsafe {
+                            neon_dotprod_vec_dot_q4_k_q8_k_pair(
+                                &w_all[s0..s0 + row_bytes],
+                                &w_all[s1..s1 + row_bytes],
+                                qk,
+                            )
+                        },
+                        GgmlType::Q6K => unsafe {
+                            neon_dotprod_vec_dot_q6_k_q8_k_pair(
+                                &w_all[s0..s0 + row_bytes],
+                                &w_all[s1..s1 + row_bytes],
+                                qk,
+                            )
+                        },
+                        _ => unsafe {
+                            neon_dotprod_vec_dot_q4_0_q8_0_pair(
+                                &w_all[s0..s0 + row_bytes],
+                                &w_all[s1..s1 + row_bytes],
+                                q0,
+                            )
+                        },
                     };
                     out_sl[i] += ew * v0;
                     out_sl[i + 1] += ew * v1;

@@ -658,8 +658,21 @@ public class MainActivity extends Activity {
                 }
             }
         }
-        result.sort(Comparator.comparing(File::getName));
+        result.sort((a, b) -> {
+            int pa = defaultModelPriority(a.getName());
+            int pb = defaultModelPriority(b.getName());
+            if (pa != pb) return Integer.compare(pa, pb);
+            return a.getName().compareTo(b.getName());
+        });
         return result;
+    }
+
+    private static int defaultModelPriority(String name) {
+        String low = name.toLowerCase(Locale.US);
+        if (low.contains("qwen3") && low.contains("2507")) return 0; // Universal Default
+        if (low.contains("lfm3")) return 1;                          // Fast / Battery Default
+        if (low.contains("minicpm5")) return 2;                      // Flagship 16GB+ Power-User
+        return 10;
     }
 
     private File findCompanionDrafter(File modelFile) {
@@ -926,9 +939,17 @@ public class MainActivity extends Activity {
             plp.bottomMargin = dpx(20);
             chatContainer.addView(pullCta, plp);
 
-            // Quick start: SmolLM2 135M Instruct
+            // Recommended Default quick-start card (RAM-tier aware)
+            String[] rec = ModelSheetDialog.recommendedCatalogEntry(deviceTotalRamGiB);
+            long recBytes = 2497281120L;
+            try { recBytes = Long.parseLong(rec[4]); } catch (Throwable ignored) {}
+            final String[] quickRec = rec;
+            final long quickBytes = recBytes;
+
             TextView qsLbl = new TextView(this);
-            qsLbl.setText("Quick start");
+            qsLbl.setText(deviceTotalRamGiB > 0.0 && deviceTotalRamGiB < 6.5
+                ? "Recommended for this phone (Fast / Low-RAM)"
+                : "Recommended default");
             qsLbl.setTextColor(TelemetryViews.INK2);
             qsLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
             qsLbl.setTypeface(HakoFonts.sansMedium(this));
@@ -937,8 +958,6 @@ public class MainActivity extends Activity {
             qslp.bottomMargin = dpx(10);
             chatContainer.addView(qsLbl, qslp);
 
-            String[] smol = ModelSheetDialog.HF_CATALOG[ModelSheetDialog.HF_CATALOG.length - 1];
-            long smolBytes = 105454432L;
             LinearLayout smolCard = new LinearLayout(this);
             smolCard.setOrientation(LinearLayout.HORIZONTAL);
             smolCard.setGravity(Gravity.CENTER_VERTICAL);
@@ -948,21 +967,21 @@ public class MainActivity extends Activity {
             smolCard.setPadding(dpx(16), dpx(14), dpx(14), dpx(14));
             smolCard.setFocusable(true);
             smolCard.setOnClickListener(v -> {
-                startDownload(smol[0], smol[1], smol[2], smol[3], smolBytes);
+                startDownload(quickRec[0], quickRec[1], quickRec[2], quickRec[3], quickBytes);
                 openModelSheet(true);
             });
 
             LinearLayout scol = new LinearLayout(this);
             scol.setOrientation(LinearLayout.VERTICAL);
             TextView sn = new TextView(this);
-            sn.setText(smol[0]);
+            sn.setText(quickRec[0]);
             sn.setTextColor(TelemetryViews.INK);
             sn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f);
             sn.setTypeface(HakoFonts.sansSemiBold(this));
             scol.addView(sn);
 
             TextView sm = new TextView(this);
-            sm.setText("Q4_K_M · " + TelemetryViews.formatSize(smolBytes) + " · fast fit");
+            sm.setText(quickRec[1] + " · " + TelemetryViews.formatSize(quickBytes));
             sm.setTextColor(TelemetryViews.INK3);
             sm.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
             sm.setTypeface(HakoFonts.mono(this));
@@ -1622,7 +1641,7 @@ public class MainActivity extends Activity {
                 if (kvFiles != null) {
                     String prefix = file.getName();
                     for (File kf : kvFiles) {
-                        if (kf.getName().startsWith(prefix)) kf.delete();
+                        if (kf.getName().startsWith(prefix + ".")) kf.delete();
                     }
                 }
                 if (ok) Toast.makeText(MainActivity.this, "Deleted " + file.getName(), Toast.LENGTH_SHORT).show();

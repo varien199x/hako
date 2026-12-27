@@ -25,6 +25,39 @@ pub struct CatalogEntry {
 
 pub const CURATED_CATALOG: &[CatalogEntry] = &[
     CatalogEntry {
+        id: "qwen3-4b-instruct-2507",
+        name: "Qwen3 4B Instruct 2507",
+        params: "4.0B",
+        quant: "Q4_K_M",
+        size_mb: 2497,
+        min_ram_gb: 6.0,
+        repo: "unsloth/Qwen3-4B-Instruct-2507-GGUF",
+        filename: "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+        tagline: "Default · 13/13 quality, instant non-thinking replies (8–16 GB RAM)",
+    },
+    CatalogEntry {
+        id: "lfm3-1.7b",
+        name: "LFM3 1.7B",
+        params: "1.7B",
+        quant: "Q4_0",
+        size_mb: 1050,
+        min_ram_gb: 3.0,
+        repo: "LiquidAI/LFM3-1.7B-GGUF",
+        filename: "LFM3-1.7B-QAD-Q4_0.gguf",
+        tagline: "Fast / Battery · 15–23 t/s, 14.2 t/s sustained, 1.06 GB PSS (4–8 GB RAM)",
+    },
+    CatalogEntry {
+        id: "minicpm5-15b",
+        name: "MiniCPM5 15B",
+        params: "15B (2.5B active)",
+        quant: "Q4_K_M",
+        size_mb: 9116,
+        min_ram_gb: 12.0,
+        repo: "openbmb/MiniCPM5-15B-A2.5B-GGUF",
+        filename: "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+        tagline: "Flagship 16 GB+ · 15B-A2.5B MoE, 7.5 t/s sustained, 12/13 quality",
+    },
+    CatalogEntry {
         id: "smollm2-135m",
         name: "SmolLM2 135M Instruct",
         params: "135M",
@@ -99,7 +132,7 @@ pub const CURATED_CATALOG: &[CatalogEntry] = &[
         min_ram_gb: 6.0,
         repo: "Qwen/Qwen3-4B-GGUF",
         filename: "Qwen3-4B-Q4_K_M.gguf",
-        tagline: "Flagship 4B reasoning & coding model for modern phones",
+        tagline: "Original 4B thinking model (use qwen3-4b-instruct-2507 for direct replies)",
     },
     CatalogEntry {
         id: "qwen3-8b",
@@ -157,6 +190,15 @@ pub const CURATED_CATALOG: &[CatalogEntry] = &[
         tagline: "Flagship phone / desktop all-rounder",
     },
 ];
+
+/// Recommended Hako default catalog ID for the given total RAM in GiB.
+pub fn recommended_default_id(total_ram_gb: f64) -> &'static str {
+    if total_ram_gb > 0.0 && total_ram_gb < 6.5 {
+        "lfm3-1.7b"
+    } else {
+        "qwen3-4b-instruct-2507"
+    }
+}
 
 pub fn default_models_dir() -> PathBuf {
     if let Ok(env_dir) = std::env::var("POCKETRS_MODELS_DIR") {

@@ -11,8 +11,12 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use clap::{Parser, Subcommand};
-use pocket_engine::bench::{benchmark_engine, run_synthetic_benchmark};
-use pocket_engine::hub::{default_models_dir, download_from_hf, lookup_catalog, CURATED_CATALOG};
+use pocket_engine::bench::{
+    benchmark_engine, benchmark_real_prompt, benchmark_sustained, run_synthetic_benchmark,
+};
+use pocket_engine::hub::{
+    default_models_dir, download_from_hf, lookup_catalog, recommended_default_id, CURATED_CATALOG,
+};
 use pocket_engine::repack::{repack_gguf, RepackOptions};
 use pocket_engine::{
     DeviceProfile, EngineConfig, GgmlType, GgufFile, PocketEngine, SamplingParams, StreamEvent,
@@ -84,6 +88,41 @@ enum Commands {
         prompt_tokens: usize,
         #[arg(long, default_value_t = 32)]
         decode_tokens: usize,
+    },
+    /// Real-prompt benchmark with monotonic TTFT, TTVAT, multi-turn, prefix-cache, and sustained thermal modes
+    RealBench {
+        model: PathBuf,
+        /// Prompt text (or path to UTF-8 prompt file if `--prompt-file` is set)
+        #[arg(short, long)]
+        prompt: Option<String>,
+        #[arg(long)]
+        prompt_file: Option<PathBuf>,
+        /// Optional system prompt
+        #[arg(long, default_value = "You are Hako, a fast, private, concise local AI assistant.")]
+        system: String,
+        #[arg(long, default_value_t = 128)]
+        max_tokens: usize,
+        #[arg(long, default_value_t = 0.0)]
+        temp: f32,
+        #[arg(long, default_value_t = 1)]
+        warmup: usize,
+        #[arg(long, default_value_t = 3)]
+        reps: usize,
+        #[arg(long)]
+        raw: bool,
+        #[arg(long)]
+        no_prefetch: bool,
+        #[arg(long)]
+        kv_cache_dir: Option<PathBuf>,
+        /// Run continuous sustained generation for N seconds (e.g. 300)
+        #[arg(long)]
+        sustained_secs: Option<f64>,
+        /// Run multi-turn conversation from a JSON array of user turn strings
+        #[arg(long)]
+        turns_file: Option<PathBuf>,
+        /// Write machine-readable JSON benchmark report to path
+        #[arg(long)]
+        out_json: Option<PathBuf>,
     },
     /// Pull a mobile-friendly GGUF from Hugging Face (or list curated models)
     Pull {
@@ -307,12 +346,127 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             );
             Ok(())
         }
+        Some(Commands::RealBench {
+            model,
+            prompt,
+            prompt_file,
+            system,
+            max_tokens,
+            temp,
+            warmup,
+            reps,
+            raw,
+            no_prefetch,
+            kv_cache_dir,
+            sustained_secs,
+            turns_file,
+            out_json,
+        }) => {
+            let mut eng = PocketEngine::load(
+                &model,
+                EngineConfig {
+                    context_length: cli.ctx,
+                    threads: cli.threads,
+                    prefetch_mmap: !no_prefetch,
+                },
+            )?;
+            let restored_disk_kv = kv_cache_dir
+                .as_ref()
+                .map(|d| eng.set_kv_cache_dir(d))
+                .unwrap_or(0);
+            let dev = DeviceProfile::detect();
+            let sum = eng.summary();
+
+            let prompt_text = if let Some(pf) = prompt_file {
+                std::fs::read_to_string(pf)?
+            } else {
+                prompt.unwrap_or_else(|| {
+                    "In two short sentences, explain why zero-copy memory mapping makes on-device LLMs boot instantly.".into()
+                })
+            };
+
+            let payload = if let Some(dur_s) = sustained_secs {
+                let msgs = vec![
+                    pocket_engine::ChatMessage { role: "system".into(), content: system },
+                    pocket_engine::ChatMessage { role: "user".into(), content: prompt_text },
+                ];
+                let rep = benchmark_sustained(&mut eng, &msgs, max_tokens, dur_s)?;
+                serde_json::json!({
+                    "mode": "sustained",
+                    "device": dev,
+                    "model": sum,
+                    "restored_disk_kv_tokens": restored_disk_kv,
+                    "sustained": rep,
+                })
+            } else if let Some(tf) = turns_file {
+                let turns: Vec<String> = serde_json::from_str(&std::fs::read_to_string(tf)?)?;
+                let mut history = vec![pocket_engine::ChatMessage { role: "system".into(), content: system }];
+                let params = SamplingParams { temperature: temp, max_tokens, ..SamplingParams::default() };
+                let mut results = Vec::new();
+                for (ti, umsg) in turns.into_iter().enumerate() {
+                    history.push(pocket_engine::ChatMessage { role: "user".into(), content: umsg });
+                    let res = benchmark_real_prompt(&mut eng, &history, &params, None, false)?;
+                    eprintln!(
+                        "[turn {}] prompt={} cached={} gen={} prefill={:.1} tok/s decode={:.1} tok/s ttft={:.0}ms",
+                        ti + 1, res.prompt_tokens, res.cached_prefix_tokens, res.generated_tokens,
+                        res.prefill_tps, res.decode_tps, res.ttft_ms
+                    );
+                    history.push(pocket_engine::ChatMessage { role: "assistant".into(), content: res.output_text.clone() });
+                    results.push(res);
+                }
+                serde_json::json!({
+                    "mode": "multiturn",
+                    "device": dev,
+                    "model": sum,
+                    "restored_disk_kv_tokens": restored_disk_kv,
+                    "turns": results,
+                })
+            } else {
+                let msgs = vec![
+                    pocket_engine::ChatMessage { role: "system".into(), content: system },
+                    pocket_engine::ChatMessage { role: "user".into(), content: prompt_text.clone() },
+                ];
+                let params = SamplingParams { temperature: temp, max_tokens, ..SamplingParams::default() };
+                let raw_opt = if raw { Some(prompt_text.as_str()) } else { None };
+                for w in 0..warmup {
+                    let r = benchmark_real_prompt(&mut eng, &msgs, &params, raw_opt, true)?;
+                    eprintln!("[warmup {}] ttft={:.0}ms decode={:.2} tok/s", w + 1, r.ttft_ms, r.decode_tps);
+                }
+                let mut runs = Vec::new();
+                for r_i in 0..reps {
+                    let res = benchmark_real_prompt(&mut eng, &msgs, &params, raw_opt, true)?;
+                    eprintln!(
+                        "[rep {}] prompt={} cached={} gen={} prefill={:.2} tok/s ttft={:.1}ms ttvat={:?}ms decode={:.2} tok/s",
+                        r_i + 1, res.prompt_tokens, res.cached_prefix_tokens, res.generated_tokens,
+                        res.prefill_tps, res.ttft_ms, res.ttvat_ms.map(|v| (v * 10.0).round() / 10.0), res.decode_tps
+                    );
+                    runs.push(res);
+                }
+                serde_json::json!({
+                    "mode": "real_prompt",
+                    "device": dev,
+                    "model": sum,
+                    "restored_disk_kv_tokens": restored_disk_kv,
+                    "runs": runs,
+                })
+            };
+
+            let json_str = serde_json::to_string_pretty(&payload)?;
+            if let Some(op) = out_json {
+                if let Some(parent) = op.parent() {
+                    let _ = std::fs::create_dir_all(parent);
+                }
+                std::fs::write(&op, &json_str)?;
+            }
+            println!("{json_str}");
+            Ok(())
+        }
         Some(Commands::Pull { target, filename }) => {
             let Some(target) = target else {
                 println!("Curated Mobile-Friendly GGUF Catalog:");
                 for e in CURATED_CATALOG {
                     println!(
-                        "  {:<14} {:<24} {:<6} {:>4} MB  min {:.1}GB  {}",
+                        "  {:<24} {:<24} {:<6} {:>4} MB  min {:.1}GB  {}",
                         e.id, e.name, e.quant, e.size_mb, e.min_ram_gb, e.tagline
                     );
                 }
@@ -364,6 +518,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 "  Device Tier: {} (recommended models up to {:.1} GB)",
                 d.tier.label(),
                 d.tier.recommended_max_model_gb()
+            );
+            let total_ram_gb = d.total_ram_bytes as f64 / (1024.0 * 1024.0 * 1024.0);
+            println!(
+                "  Default:     pocket pull {}",
+                recommended_default_id(total_ram_gb)
             );
             Ok(())
         }

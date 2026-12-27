@@ -69,7 +69,29 @@ public final class ModelSheetDialog {
     }
 
     // { DisplayName, Quant, FileName, URL, ExactBytes }
+    // Ordered by recommended Hako default tiers: Universal Default -> Fast/Battery -> Flagship 16GB+ -> Additional.
     public static final String[][] HF_CATALOG = new String[][] {
+        {
+            "Qwen3 4B Instruct 2507",
+            "Default · Q4_K_M · Non-Thinking",
+            "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+            "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+            "2497281120"
+        },
+        {
+            "LFM3 1.7B",
+            "Fast · QAD Q4_0 · Hybrid Conv+Attn",
+            "LFM3-1.7B-QAD-Q4_0.gguf",
+            "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/resolve/main/LFM3-1.7B-QAD-Q4_0.gguf",
+            "1049615680"
+        },
+        {
+            "MiniCPM5 15B",
+            "Flagship 16GB+ · Q4_K_M · MoE 15B-A2.5B",
+            "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+            "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF/resolve/main/MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+            "9115883936"
+        },
         {
             "Inkling 2 Mini",
             "GSQ-RCO · IQ2_S",
@@ -113,6 +135,18 @@ public final class ModelSheetDialog {
             "105454432"
         }
     };
+
+    /**
+     * Recommended out-of-the-box default model by device RAM tier:
+     * - Universal Default (>= 6.5 GiB RAM): Qwen3 4B Instruct 2507 (Q4_K_M, 2.33 GiB)
+     * - Fast / Low-RAM Default (< 6.5 GiB RAM): LFM3 1.7B (QAD Q4_0, 1,001 MiB)
+     */
+    public static String[] recommendedCatalogEntry(double totalRamGiB) {
+        if (totalRamGiB > 0.0 && totalRamGiB < 6.5) {
+            return HF_CATALOG[1]; // LFM3 1.7B
+        }
+        return HF_CATALOG[0]; // Qwen3 4B Instruct 2507
+    }
 
     private final Context ctx;
     private final Callbacks cb;
@@ -922,6 +956,9 @@ public final class ModelSheetDialog {
     public static String prettyModelName(String fileName) {
         if (fileName == null) return "Model";
         String low = fileName.toLowerCase(Locale.US);
+        if (low.contains("minicpm5")) return "MiniCPM5 15B";
+        if (low.contains("lfm3-1.7b") || low.contains("lfm3")) return "LFM3 1.7B";
+        if (low.contains("qwen3-4b") && low.contains("2507")) return "Qwen3 4B Instruct 2507";
         if (low.contains("inkling-2-mini")) return "Inkling 2 Mini";
         if (low.contains("muse-glimmer-1.5-30b")) return "Muse Glimmer 1.5 30B";
         if (low.contains("qwen3-4b")) return "Qwen3 4B Instruct";
@@ -932,9 +969,13 @@ public final class ModelSheetDialog {
     private static String extractMetaLine(String fileName, long bytes) {
         String low = fileName.toLowerCase(Locale.US);
         String tag = "GGUF";
-        if (low.contains("gsq-rco") && low.contains("iq2_s")) tag = "GSQ-RCO · IQ2_S";
+        if (low.contains("minicpm5") && low.contains("q4_k_m")) tag = "MoE 15B-A2.5B · Q4_K_M";
+        else if (low.contains("lfm3") && low.contains("qad") && low.contains("q4_0")) tag = "Hybrid Conv+Attn · QAD Q4_0";
+        else if (low.contains("qwen3-4b") && low.contains("2507") && low.contains("q4_k_m")) tag = "Non-Thinking · Q4_K_M";
+        else if (low.contains("gsq-rco") && low.contains("iq2_s")) tag = "GSQ-RCO · IQ2_S";
         else if (low.contains("iq2_m")) tag = "IQ2_M";
         else if (low.contains("q4_k_m")) tag = "Q4_K_M";
+        else if (low.contains("q4_0")) tag = "Q4_0";
         else if (low.contains("iq4_xs")) tag = "IQ4_XS";
         else if (low.contains("q8_0")) tag = "Q8_0";
         return tag + " · " + TelemetryViews.formatSize(bytes);
