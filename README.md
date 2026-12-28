@@ -35,7 +35,7 @@ Hako ships a curated three-tier model lineup tuned and verified on real mobile h
 |---|---|---|---:|---:|---:|---|
 | **Universal Default** *(out-of-the-box)* | **`Qwen3 4B Instruct 2507`** (`qwen3-4b-instruct-2507`) | `Q4_K_M` · `2.33 GiB` | `9.15–9.8 tok/s` (`1.12 s` TTFT) | `2.45 GB` | **`13/13` (`100%`)** | Everyday assistant, coding, JSON & tool use on 8–16 GB phones; instant direct replies with zero `<think>` stall |
 | **Fast / Low-RAM / Battery Default** | **`LFM3 1.7B`** (`lfm3-1.7b`) | `QAD Q4_0` · `1,001 MiB` | **`15.1–22.7 tok/s`** (`14.23 tok/s` 5-min sustained, `-2.8%` thermal drop) | **`1.06 GB`** | `11/13` (`84.6%`) | 4–8 GB devices, long battery-conscious sessions, `24.5×` cold-restart prefix restore |
-| **1B-Active MoE (OEM-Clamp Resilient)** | **`LFM2 8B A1B`** (`lfm2-8b-a1b`, `lfm2moe`) | `Q4_0` · `4.41 GiB` | *(1.5B active / 32 experts top-4)* | `~4.6 GB` | — | Devices with aggressive OEM CPU frequency clamps (e.g. RedMagic / Snapdragon 8 Elite 1 GHz caps) |
+| **1B-Active MoE (OEM-Clamp Resilient)** | **`LFM2.5 8B A1B`** (`lfm2.5-8b-a1b`, `lfm2moe`) | `Q4_0` · `4.51 GiB` | *(1.5B active / 32 experts top-4)* | `~4.7 GB` | — | Devices with aggressive OEM CPU frequency clamps (e.g. RedMagic / Snapdragon 8 Elite 1 GHz caps) |
 | **Flagship 16 GB+ Power-User** | **`MiniCPM5 15B`** (`minicpm5-15b`, `A2.5B` MoE) | `Q4_K_M` · `8.49 GiB` | `8.1–12.6 tok/s` (**`7.46 tok/s`** 5-min sustained, `+44%` vs. 4B) | `7.27 GB` (`36 MB` dirty) | **`12/13` (`92.3%`)** | 16 GB+ flagship phones; 15B sparse MoE (160 experts + shared), `29.8 MiB` 2k KV, opt-in `/think` mode |
 
 > Hako's Android onboarding and `pocket devices` automatically recommend **`Qwen3 4B Instruct 2507`** on devices with `≥ 6.5 GiB` RAM and **`LFM3 1.7B`** on `4–6 GiB` devices.
@@ -80,7 +80,7 @@ Full serialized Pixel 10 Pro XL context scaling (32–4,848 tokens), 5-minute th
   - **Vulkan 1.2+ Compute Hybrid (`vulkan.rs`)**: Zero-dependency `dlopen("libvulkan.so")` SoA compute shaders (`IQ2_S` + `Q4_K`), including paired single-submit batched prefill (`submit_matmat_pair`) for `(w_gate, w_up)`, `(wk, wv)`, and `(wq, attn_gate)` (`POCKET_VK_PREFILL=1` / `POCKET_VK_SPLIT=0.50`).
 - **Broad Model Architecture Support (Strict Gating)**:
   - `minicpm5_moe` (**MiniCPM5-15B-A2.5B**: 160 routed experts top-16 + shared expert, auxiliary-loss-free sigmoid router, gated attention, 16:1 GQA, single-barrier fused MoE SwiGLU, thinking & non-thinking modes)
-  - `lfm3` / `lfm2` / `lfm2moe` (**Liquid AI LFM3-1.7B**, **LFM2-8B-A1B** 1B-active 32-expert top-4 MoE, **LFM2-24B-A2B**: gated causal short-conv + SWA/full-attention, compact attention-only KV cache, serializable conv+KV prefix snapshots, opt-in DFlash-2 support)
+  - `lfm3` / `lfm2` / `lfm2moe` (**Liquid AI LFM3-1.7B**, **LFM2.5-8B-A1B** & **LFM2-8B-A1B** 1B-active 32-expert top-4 MoE, **LFM2-24B-A2B**: gated causal short-conv + SWA/full-attention, compact attention-only KV cache, serializable conv+KV prefix snapshots, opt-in DFlash-2 support)
   - `inkling2` / `inkling2_loop` (Looped MoE + Block Attention Residuals + short-conv + NoPE relative-bias + SITU)
   - `muse-glimmer` (hybrid SWA + sigmoid `attn_gate` + ATEM template)
   - `gemma` / `gemma2` / `gemma3` (dual local-SWA `10k` vs. global `1M` RoPE + linear RoPE scaling + `query_pre_attn_scalar` + GeGLU + softcapping)
