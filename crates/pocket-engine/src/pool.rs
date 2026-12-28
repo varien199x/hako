@@ -141,6 +141,9 @@ impl AdpfState {
     }
 
     fn ensure_session(&mut self, tids: &[i32]) {
+        if std::env::var("POCKET_NO_ADPF").ok().as_deref() == Some("1") {
+            return;
+        }
         if tids.is_empty() {
             return;
         }
@@ -220,6 +223,15 @@ const YIELD_ITERS: u32 = 64;
 
 #[cfg(target_os = "android")]
 fn detect_big_cluster_cpus() -> Vec<usize> {
+    if let Ok(raw) = std::env::var("POCKET_CPUS") {
+        let custom: Vec<usize> = raw
+            .split(',')
+            .filter_map(|s| s.trim().parse::<usize>().ok())
+            .collect();
+        if !custom.is_empty() {
+            return custom;
+        }
+    }
     let mut pairs: Vec<(u64, usize)> = Vec::new();
     for cpu in 0..32usize {
         let p = format!("/sys/devices/system/cpu/cpu{cpu}/cpufreq/cpuinfo_max_freq");
@@ -230,13 +242,32 @@ fn detect_big_cluster_cpus() -> Vec<usize> {
     }
     let max_f = pairs.iter().map(|&(f, _)| f).max().unwrap_or(0);
     pairs.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| b.1.cmp(&a.1)));
-    let big: Vec<usize> = pairs
+    let big: Vec<(u64, usize)> = pairs
         .iter()
-        .filter(|&&(f, _)| max_f == 0 || f * 100 >= max_f * 75)
-        .map(|&(_, c)| c)
+        .copied()
+        .filter(|&(f, _)| max_f == 0 || f * 100 >= max_f * 75)
         .collect();
+
+    // All-big Prime+Perf SoCs (e.g. Snapdragon 8 Elite: 2x 4.32 GHz Prime + 6x 3.53 GHz Perf,
+    // zero efficiency cores): every core is >= 75% of max_freq. Pinning spin-wait workers onto
+    // the 2x Prime cluster trips OEM non-game power clamps (e.g. RedMagic 1.0 GHz cap at 29°C),
+    // whereas staying on the uniform Performance cluster avoids power-budget clamping and keeps
+    // Prime cores free for Android UI/OS. Opt into Prime cores with `POCKET_INCLUDE_PRIME=1`.
+    let include_prime = std::env::var("POCKET_INCLUDE_PRIME").ok().as_deref() == Some("1");
+    if !include_prime && big.len() == pairs.len() && pairs.len() >= 8 && max_f > 0 {
+        let prime_count = big.iter().filter(|&&(f, _)| f == max_f).count();
+        let perf: Vec<usize> = big
+            .iter()
+            .filter(|&&(f, _)| f < max_f)
+            .map(|&(_, c)| c)
+            .collect();
+        if prime_count <= 2 && perf.len() >= 4 {
+            return perf;
+        }
+    }
+
     if big.len() >= 2 {
-        big
+        big.into_iter().map(|(_, c)| c).collect()
     } else {
         pairs.into_iter().map(|(_, cpu)| cpu).collect()
     }

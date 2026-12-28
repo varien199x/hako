@@ -7006,8 +7006,8 @@ pub fn moe_inkling2_down_weighted_sum(
             let e = top_idx[j];
             let ew = top_w[j];
             let x = &situ_all[j * n_ff..(j + 1) * n_ff];
-            let q0 = &q8_0_all[j];
-            let qk = &q8_k_all[j];
+            let q0 = q8_0_all.get(j).map(Vec::as_slice).unwrap_or(&[]);
+            let qk = q8_k_all.get(j).map(Vec::as_slice).unwrap_or(&[]);
             let base = e * expert_bytes;
             #[cfg(target_arch = "x86_64")]
             if has_avx512 && dn_type == GgmlType::Q4K {

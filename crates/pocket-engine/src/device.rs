@@ -43,6 +43,10 @@ pub struct DeviceProfile {
     pub total_ram_bytes: u64,
     pub available_ram_bytes: u64,
     pub tier: DeviceTier,
+    pub cpu_hw_max_mhz: u32,
+    pub cpu_cap_mhz: u32,
+    pub cpu_clamped: bool,
+    pub cpu_clock_status: String,
 }
 
 impl DeviceProfile {
@@ -79,7 +83,19 @@ impl DeviceProfile {
                 } else {
                     0
                 };
-                if big_count >= 5 {
+                // All-big Prime+Perf SoCs (e.g. Snapdragon 8 Elite 2x 4.32 GHz + 6x 3.53 GHz):
+                // target the uniform Performance cluster (leaving 1 perf + 2 prime free) to avoid
+                // tripping OEM non-game power-budget frequency clamps (e.g. RedMagic 1.0 GHz cap).
+                let prime_count = if max_f > 0 {
+                    freqs.iter().filter(|&&f| f == max_f).count()
+                } else {
+                    0
+                };
+                let perf_count = big_count.saturating_sub(prime_count);
+                if big_count == freqs.len() && freqs.len() >= 8 && prime_count <= 2 && perf_count >= 4
+                {
+                    (perf_count - 1).clamp(4, 6)
+                } else if big_count >= 5 {
                     // Leave 1 big/mid core free for Android OS & compositor so pinned spin-wait
                     // workers aren't preempted (measured +22% on Tensor G5 1+5+2: 5 vs 6 threads).
                     (big_count - 1).clamp(4, 8)
@@ -108,6 +124,9 @@ impl DeviceProfile {
             DeviceTier::Desktop
         };
 
+        let (cpu_hw_max_mhz, cpu_cap_mhz, cpu_clamped, cpu_clock_status) =
+            detect_cpu_clock_clamp();
+
         Self {
             os: std::env::consts::OS.to_owned(),
             arch: std::env::consts::ARCH.to_owned(),
@@ -119,6 +138,10 @@ impl DeviceProfile {
             total_ram_bytes: total_ram,
             available_ram_bytes: avail_ram,
             tier,
+            cpu_hw_max_mhz,
+            cpu_cap_mhz,
+            cpu_clamped,
+            cpu_clock_status,
         }
     }
 
@@ -346,4 +369,65 @@ fn detect_cpu_brand() -> String {
         }
     }
     format!("{} CPU", std::env::consts::ARCH)
+}
+
+/// Inspect live CPU frequency ceiling (`scaling_max_freq` vs `cpuinfo_max_freq`) on Linux/Android
+/// to detect OEM power-manager frequency clamps (e.g., RedMagic/Qualcomm `perfd` capping 4.32 GHz
+/// cores down to 1.0 GHz even at cool temperatures).
+fn detect_cpu_clock_clamp() -> (u32, u32, bool, String) {
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    {
+        let mut hw_max_khz = 0u64;
+        let mut entries: Vec<(u64, u64)> = Vec::new();
+        for c in 0..32usize {
+            let hw = std::fs::read_to_string(format!(
+                "/sys/devices/system/cpu/cpu{c}/cpufreq/cpuinfo_max_freq"
+            ))
+            .ok()
+            .and_then(|s| s.trim().parse::<u64>().ok())
+            .unwrap_or(0);
+            if hw == 0 {
+                continue;
+            }
+            let cap = std::fs::read_to_string(format!(
+                "/sys/devices/system/cpu/cpu{c}/cpufreq/scaling_max_freq"
+            ))
+            .ok()
+            .and_then(|s| s.trim().parse::<u64>().ok())
+            .unwrap_or(hw);
+            hw_max_khz = hw_max_khz.max(hw);
+            entries.push((hw, cap));
+        }
+        if hw_max_khz > 0 {
+            // Focus on performance/big cluster (`hw >= 75%` of top core) so little cores don't skew.
+            let mut cluster_hw = 0u64;
+            let mut cluster_cap = 0u64;
+            for &(hw, cap) in &entries {
+                if hw * 100 >= hw_max_khz * 75 {
+                    cluster_hw = cluster_hw.max(hw);
+                    cluster_cap = cluster_cap.max(cap);
+                }
+            }
+            if cluster_hw == 0 {
+                cluster_hw = hw_max_khz;
+                cluster_cap = entries.iter().map(|&(_, c)| c).max().unwrap_or(hw_max_khz);
+            }
+            let hw_mhz = (cluster_hw / 1000) as u32;
+            let cap_mhz = (cluster_cap / 1000) as u32;
+            let clamped = cluster_cap * 100 < cluster_hw * 85;
+            let pct = ((cluster_cap as f64 / cluster_hw as f64) * 100.0).round() as u32;
+            let status = if clamped {
+                format!(
+                    "CLAMPED {:.2} / {:.2} GHz ({}%)",
+                    cap_mhz as f64 / 1000.0,
+                    hw_mhz as f64 / 1000.0,
+                    pct
+                )
+            } else {
+                format!("{:.2} GHz (unclamped)", cap_mhz as f64 / 1000.0)
+            };
+            return (hw_mhz, cap_mhz, clamped, status);
+        }
+    }
+    (0, 0, false, String::new())
 }

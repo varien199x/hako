@@ -413,7 +413,7 @@ impl PocketEngine {
                     None,
                     None,
                 )
-            } else if arch_str == "lfm3" {
+            } else if matches!(arch_str, "lfm3" | "lfm2" | "lfm2moe") {
                 let mut mcfg = ModelConfig::from_gguf(&gguf, config.context_length)?;
                 let lmodel = lfm3::Lfm3Model::from_gguf(&gguf, config.context_length)?;
                 mcfg.vocab_size = lmodel.config.vocab_size;

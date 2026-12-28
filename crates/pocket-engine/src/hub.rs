@@ -47,6 +47,17 @@ pub const CURATED_CATALOG: &[CatalogEntry] = &[
         tagline: "Fast / Battery · 15–23 t/s, 14.2 t/s sustained, 1.06 GB PSS (4–8 GB RAM)",
     },
     CatalogEntry {
+        id: "lfm2-8b-a1b",
+        name: "LFM2 8B A1B",
+        params: "8.3B (1.5B active)",
+        quant: "Q4_0",
+        size_mb: 4734,
+        min_ram_gb: 8.0,
+        repo: "LiquidAI/LFM2-8B-A1B-GGUF",
+        filename: "LFM2-8B-A1B-Q4_0.gguf",
+        tagline: "1B-Active MoE · stays fast even under OEM 1 GHz CPU clamps (32 experts, top-4)",
+    },
+    CatalogEntry {
         id: "minicpm5-15b",
         name: "MiniCPM5 15B",
         params: "15B (2.5B active)",

@@ -86,6 +86,13 @@ public final class ModelSheetDialog {
             "1049615680"
         },
         {
+            "LFM2 8B A1B",
+            "1B-Active MoE · Q4_0 · Fast Under Clamp",
+            "LFM2-8B-A1B-Q4_0.gguf",
+            "https://huggingface.co/LiquidAI/LFM2-8B-A1B-GGUF/resolve/main/LFM2-8B-A1B-Q4_0.gguf",
+            "4733893312"
+        },
+        {
             "MiniCPM5 15B",
             "Flagship 16GB+ · Q4_K_M · MoE 15B-A2.5B",
             "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
@@ -957,6 +964,8 @@ public final class ModelSheetDialog {
         if (fileName == null) return "Model";
         String low = fileName.toLowerCase(Locale.US);
         if (low.contains("minicpm5")) return "MiniCPM5 15B";
+        if (low.contains("lfm2-8b-a1b")) return "LFM2 8B A1B";
+        if (low.contains("lfm2-24b-a2b")) return "LFM2 24B A2B";
         if (low.contains("lfm3-1.7b") || low.contains("lfm3")) return "LFM3 1.7B";
         if (low.contains("qwen3-4b") && low.contains("2507")) return "Qwen3 4B Instruct 2507";
         if (low.contains("inkling-2-mini")) return "Inkling 2 Mini";
@@ -970,6 +979,8 @@ public final class ModelSheetDialog {
         String low = fileName.toLowerCase(Locale.US);
         String tag = "GGUF";
         if (low.contains("minicpm5") && low.contains("q4_k_m")) tag = "MoE 15B-A2.5B · Q4_K_M";
+        else if (low.contains("lfm2-8b-a1b") && low.contains("q4_0")) tag = "MoE 8B-A1B · Q4_0";
+        else if (low.contains("lfm2-8b-a1b") && low.contains("q4_k_m")) tag = "MoE 8B-A1B · Q4_K_M";
         else if (low.contains("lfm3") && low.contains("qad") && low.contains("q4_0")) tag = "Hybrid Conv+Attn · QAD Q4_0";
         else if (low.contains("qwen3-4b") && low.contains("2507") && low.contains("q4_k_m")) tag = "Non-Thinking · Q4_K_M";
         else if (low.contains("gsq-rco") && low.contains("iq2_s")) tag = "GSQ-RCO · IQ2_S";

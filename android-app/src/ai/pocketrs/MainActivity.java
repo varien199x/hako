@@ -1681,16 +1681,28 @@ public class MainActivity extends Activity {
     }
 
     private void openInspectorSheet() {
+        int cpuHwMaxMhz = 0;
+        int cpuCapMhz = 0;
+        boolean cpuClamped = false;
+        String cpuClockStatus = "";
         try {
             JSONObject dev = new JSONObject(PocketNative.nativeDeviceInfo());
             long avail = dev.optLong("available_ram_bytes", 0L);
             if (avail > 0) deviceAvailRamGiB = avail / (1024.0 * 1024.0 * 1024.0);
             long tot = dev.optLong("total_ram_bytes", 0L);
             if (tot > 0) deviceTotalRamGiB = tot / (1024.0 * 1024.0 * 1024.0);
+            cpuHwMaxMhz = dev.optInt("cpu_hw_max_mhz", 0);
+            cpuCapMhz = dev.optInt("cpu_cap_mhz", 0);
+            cpuClamped = dev.optBoolean("cpu_clamped", false);
+            cpuClockStatus = dev.optString("cpu_clock_status", "");
         } catch (Throwable ignored) {}
 
         InspectorSheetDialog.EngineSnapshot snap = new InspectorSheetDialog.EngineSnapshot();
         snap.deviceSimd = deviceSimd;
+        snap.cpuHwMaxMhz = cpuHwMaxMhz;
+        snap.cpuCapMhz = cpuCapMhz;
+        snap.cpuClamped = cpuClamped;
+        snap.cpuClockStatus = cpuClockStatus;
         snap.logicalCores = deviceCores;
         snap.recommendedThreads = recommendedThreads;
         snap.activeThreads = activeThreads;

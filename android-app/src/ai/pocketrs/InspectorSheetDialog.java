@@ -64,6 +64,10 @@ public final class InspectorSheetDialog {
         public double lastTps;
         public double lastTtftSec;
         public double lastAvgStep;
+        public int cpuHwMaxMhz;
+        public int cpuCapMhz;
+        public boolean cpuClamped;
+        public String cpuClockStatus;
     }
 
     public interface Callbacks {
@@ -242,6 +246,16 @@ public final class InspectorSheetDialog {
             ramFrac,
             snap.availRamGb < 1.8 ? TelemetryViews.ERR : TelemetryViews.INK2
         ));
+
+        if (snap.cpuHwMaxMhz > 0 && snap.cpuClockStatus != null && !snap.cpuClockStatus.isEmpty()) {
+            float clkFrac = Math.min(1.0f, Math.max(0.05f, (float) snap.cpuCapMhz / (float) snap.cpuHwMaxMhz));
+            body.addView(makeMeterRow(
+                "CPU Clock",
+                snap.cpuClockStatus,
+                clkFrac,
+                snap.cpuClamped ? TelemetryViews.WARN : TelemetryViews.LIVE
+            ));
+        }
 
         float kvFrac = snap.kvMax > 0 ? (float) snap.kvUsed / (float) snap.kvMax : 0f;
         body.addView(makeMeterRow(

@@ -20,14 +20,15 @@ use std::io::{Read, Write};
 use serde::Serialize;
 
 use crate::error::{PocketError, Result};
-use crate::gguf::GgufFile;
+use crate::gguf::{GgmlType, GgufFile};
 use crate::model::{
     apply_gated_act, apply_rope, rms_norm_inplace, slice_matrix, FfnActivation, KvCache,
     KvPrefixSnapshot, MatrixRef, RopeStyle,
 };
-use crate::quant::dequantize_row;
+use crate::quant::{dequantize_row, quantize_row_q8_0, quantize_row_q8_k, BlockQ8K, BlockQ8_0};
 use crate::simd::{
-    matmat, matvec, matvec_ffn_gated, matvec_qkv_opt_gate, rms_norm, ActivationCache,
+    matmat, matvec, matvec_ffn_gated, matvec_qkv_opt_gate, moe_inkling2_down_weighted_sum,
+    moe_swiglu_gate_up, rms_norm, ActivationCache,
 };
 
 const LFM3_SNAPSHOT_MAGIC: &[u8; 8] = b"LFM3SNAP";
@@ -61,6 +62,12 @@ pub struct Lfm3Config {
     pub vocab_size: usize,
     pub max_ctx: usize,
     pub tied_embeddings: bool,
+    pub n_expert: usize,
+    pub n_expert_used: usize,
+    pub n_ff_exp: usize,
+    pub n_layer_dense_lead: usize,
+    /// `2` = sigmoid (LFM2-MoE default), `1` = softmax.
+    pub expert_gating_func: usize,
 }
 
 impl Lfm3Config {
@@ -109,14 +116,49 @@ enum Lfm3OpWeights {
     },
 }
 
+#[derive(Clone, Copy)]
+struct LfmExpertBank {
+    offset: usize,
+    ggml_type: GgmlType,
+    row_bytes: usize,
+    expert_bytes: usize,
+    total_bytes: usize,
+}
+
+impl LfmExpertBank {
+    #[inline]
+    fn slice_all<'a>(&self, gguf: &'a GgufFile) -> &'a [u8] {
+        &gguf.raw_bytes()[self.offset..self.offset + self.total_bytes]
+    }
+
+    #[inline]
+    fn slice_expert<'a>(&self, gguf: &'a GgufFile, e: usize) -> &'a [u8] {
+        let off = self.offset + e * self.expert_bytes;
+        &gguf.raw_bytes()[off..off + self.expert_bytes]
+    }
+}
+
+enum LfmFfnWeights {
+    Dense {
+        w_gate: MatrixRef,
+        w_up: MatrixRef,
+        w_down: MatrixRef,
+    },
+    Moe {
+        router: MatrixRef,          // `[n_expert, n_embd]`
+        exp_probs_b: Option<Vec<f32>>, // `[n_expert]` routing bias (selection only)
+        gate_exps: LfmExpertBank,   // `[n_ff_exp, n_embd, n_expert]`
+        up_exps: LfmExpertBank,     // `[n_ff_exp, n_embd, n_expert]`
+        down_exps: LfmExpertBank,   // `[n_embd, n_ff_exp, n_expert]`
+    },
+}
+
 struct Lfm3Layer {
     op_norm: Vec<f32>,
     op: Lfm3OpWeights,
     post_op_norm: Option<Vec<f32>>,
     ffn_norm: Vec<f32>,
-    w_gate: MatrixRef,
-    w_up: MatrixRef,
-    w_down: MatrixRef,
+    ffn: LfmFfnWeights,
     post_ffn_norm: Option<Vec<f32>>,
 }
 
@@ -230,6 +272,13 @@ struct Lfm3BatchScratch {
     att_b: Vec<f32>,
     hb_b: Vec<f32>,
     hb2_b: Vec<f32>,
+    // Optional batched MoE scratch (allocated only when `n_expert > 0`)
+    router_b: Vec<f32>,
+    moe_buckets: Vec<Vec<(usize, f32)>>,
+    exp_in_b: Vec<f32>,
+    exp_gate_b: Vec<f32>,
+    exp_up_b: Vec<f32>,
+    exp_out_b: Vec<f32>,
 }
 
 impl Lfm3BatchScratch {
@@ -249,6 +298,12 @@ impl Lfm3BatchScratch {
             att_b: Vec::new(),
             hb_b: Vec::new(),
             hb2_b: Vec::new(),
+            router_b: Vec::new(),
+            moe_buckets: Vec::new(),
+            exp_in_b: Vec::new(),
+            exp_gate_b: Vec::new(),
+            exp_up_b: Vec::new(),
+            exp_out_b: Vec::new(),
         }
     }
 
@@ -273,6 +328,16 @@ impl Lfm3BatchScratch {
         self.att_b.resize(batch * q_dim, 0.0);
         self.hb_b.resize(batch * cfg.n_ff, 0.0);
         self.hb2_b.resize(batch * cfg.n_ff, 0.0);
+        if cfg.n_expert > 0 {
+            self.router_b.resize(batch * cfg.n_expert, 0.0);
+            if self.moe_buckets.len() != cfg.n_expert {
+                self.moe_buckets = vec![Vec::new(); cfg.n_expert];
+            }
+            self.exp_in_b.resize(batch * n_embd, 0.0);
+            self.exp_gate_b.resize(batch * cfg.n_ff_exp, 0.0);
+            self.exp_up_b.resize(batch * cfg.n_ff_exp, 0.0);
+            self.exp_out_b.resize(batch * n_embd, 0.0);
+        }
     }
 }
 
@@ -302,6 +367,13 @@ pub struct Lfm3State {
     att_out: Vec<f32>,
     att_scores: Vec<f32>,
     hb: Vec<f32>,
+    // Reusable B=1 MoE scratch (allocated only when `n_expert > 0`, zero alloc during decode)
+    router_logits: Vec<f32>,
+    top_idx: Vec<usize>,
+    top_w: Vec<f32>,
+    expert_act_all: Vec<f32>,
+    down_q8_0: Vec<Vec<BlockQ8_0>>,
+    down_q8_k: Vec<Vec<BlockQ8K>>,
     act_cache: ActivationCache,
     // Reusable batched prefill / speculative verification scratchpad
     batch: Lfm3BatchScratch,
@@ -313,6 +385,28 @@ impl Lfm3State {
         let n_embd = cfg.n_embd;
         let q_dim = cfg.q_dim();
         let kv_dim = cfg.kv_dim();
+        let k_used = cfg.n_expert_used;
+        let n_ff_exp = cfg.n_ff_exp;
+        let down_q8_0 = if k_used > 0 && n_ff_exp % 32 == 0 {
+            vec![vec![BlockQ8_0 { d: 0.0, qs: [0; 32] }; n_ff_exp / 32]; k_used]
+        } else {
+            vec![Vec::new(); k_used]
+        };
+        let down_q8_k = if k_used > 0 && n_ff_exp % 256 == 0 {
+            vec![
+                vec![
+                    BlockQ8K {
+                        d: 0.0,
+                        qs: [0; 256],
+                        bsums: [0; 16],
+                    };
+                    n_ff_exp / 256
+                ];
+                k_used
+            ]
+        } else {
+            vec![Vec::new(); k_used]
+        };
         Self {
             conv_hist: vec![0.0; cfg.conv_hist_elems()],
             conv_hist_steps: Vec::new(),
@@ -331,6 +425,12 @@ impl Lfm3State {
             att_out: vec![0.0; q_dim],
             att_scores: vec![0.0; cfg.max_ctx + 4],
             hb: vec![0.0; cfg.n_ff],
+            router_logits: vec![0.0; cfg.n_expert],
+            top_idx: vec![0; k_used],
+            top_w: vec![0.0; k_used],
+            expert_act_all: vec![0.0; k_used.saturating_mul(n_ff_exp)],
+            down_q8_0,
+            down_q8_k,
             act_cache: ActivationCache::default(),
             batch: Lfm3BatchScratch::new(),
         }
@@ -425,9 +525,10 @@ pub struct Lfm3Model {
 impl Lfm3Model {
     pub fn from_gguf(gguf: &GgufFile, ctx_override: Option<usize>) -> Result<Self> {
         let arch = gguf.meta_str("general.architecture").unwrap_or("unknown");
-        if arch != "lfm3" {
+        if !matches!(arch, "lfm3" | "lfm2" | "lfm2moe") {
             return Err(PocketError::UnsupportedArch(arch.to_owned()));
         }
+        let is_lfm3 = arch == "lfm3";
         let k = |suffix: &str| format!("{arch}.{suffix}");
 
         let n_layer = gguf
@@ -468,11 +569,29 @@ impl Lfm3Model {
         let rope_freq_base_swa = gguf
             .meta_f32(&k("rope.freq_base_swa"))
             .unwrap_or(10_000.0);
-        let swa_window = gguf.meta_usize(&k("attention.sliding_window")).unwrap_or(256);
-        let conv_l_cache = gguf.meta_usize(&k("shortconv.l_cache")).unwrap_or(7);
+        let swa_window_opt = gguf.meta_usize(&k("attention.sliding_window"));
+        let swa_window = swa_window_opt.unwrap_or(if is_lfm3 { 256 } else { 0 });
+        let conv_l_cache = gguf
+            .meta_usize(&k("shortconv.l_cache"))
+            .unwrap_or(if is_lfm3 { 7 } else { 3 });
         if conv_l_cache < 2 {
             return Err(PocketError::InvalidGguf(format!(
-                "invalid lfm3.shortconv.l_cache={conv_l_cache} (expected >= 2)"
+                "invalid {arch}.shortconv.l_cache={conv_l_cache} (expected >= 2)"
+            )));
+        }
+
+        let n_expert = gguf.meta_usize(&k("expert_count")).unwrap_or(0);
+        let n_expert_used = gguf.meta_usize(&k("expert_used_count")).unwrap_or(0);
+        let n_ff_exp = gguf
+            .meta_usize(&k("expert_feed_forward_length"))
+            .unwrap_or(n_ff);
+        let n_layer_dense_lead = gguf
+            .meta_usize(&k("leading_dense_block_count"))
+            .unwrap_or(if n_expert > 0 { 0 } else { n_layer });
+        let expert_gating_func = gguf.meta_usize(&k("expert_gating_func")).unwrap_or(2);
+        if n_expert > 0 && (n_expert_used == 0 || n_expert_used > n_expert || n_ff_exp == 0) {
+            return Err(PocketError::InvalidGguf(format!(
+                "invalid {arch} MoE params: n_expert={n_expert}, n_expert_used={n_expert_used}, n_ff_exp={n_ff_exp}"
             )));
         }
 
@@ -540,10 +659,13 @@ impl Lfm3Model {
             };
 
             if is_attn {
-                let is_swa = swa_pattern_arr
-                    .as_ref()
-                    .map(|p| p[i])
-                    .unwrap_or_else(|| i % 4 == 0 && i > 0);
+                let is_swa = swa_pattern_arr.as_ref().map(|p| p[i]).unwrap_or_else(|| {
+                    if is_lfm3 {
+                        i % 4 == 0 && i > 0
+                    } else {
+                        swa_window_opt.unwrap_or(0) > 0
+                    }
+                });
                 layer_kinds.push(if is_swa {
                     Lfm3LayerKind::SlidingAttention
                 } else {
@@ -600,7 +722,11 @@ impl Lfm3Model {
             (token_embd, true)
         };
 
-        let output_norm = load_vec_checked(gguf, "output_norm.weight", n_embd)?;
+        let output_norm = if gguf.tensor_info("output_norm.weight").is_some() {
+            load_vec_checked(gguf, "output_norm.weight", n_embd)?
+        } else {
+            load_vec_checked(gguf, "token_embd_norm.weight", n_embd)?
+        };
         let rope_freqs_full = load_opt_vec_checked(gguf, "rope_freqs.weight", rope_dim / 2)?;
 
         let trained_ctx = gguf.meta_usize(&k("context_length")).unwrap_or(4096);
@@ -622,11 +748,56 @@ impl Lfm3Model {
             let post_ffn_norm =
                 load_opt_vec_checked(gguf, &format!("blk.{i}.post_ffw_norm.weight"), n_embd)?;
 
-            let w_gate =
-                req_matrix_checked(gguf, &format!("blk.{i}.ffn_gate.weight"), n_ff, n_embd)?;
-            let w_up = req_matrix_checked(gguf, &format!("blk.{i}.ffn_up.weight"), n_ff, n_embd)?;
-            let w_down =
-                req_matrix_checked(gguf, &format!("blk.{i}.ffn_down.weight"), n_embd, n_ff)?;
+            let ffn = if n_expert > 0 && i >= n_layer_dense_lead {
+                let router = req_matrix_checked(
+                    gguf,
+                    &format!("blk.{i}.ffn_gate_inp.weight"),
+                    n_expert,
+                    n_embd,
+                )?;
+                let exp_probs_b =
+                    load_opt_vec_checked(gguf, &format!("blk.{i}.exp_probs_b.bias"), n_expert)?;
+                let gate_exps = req_expert_bank_checked(
+                    gguf,
+                    &format!("blk.{i}.ffn_gate_exps.weight"),
+                    n_ff_exp,
+                    n_embd,
+                    n_expert,
+                )?;
+                let up_exps = req_expert_bank_checked(
+                    gguf,
+                    &format!("blk.{i}.ffn_up_exps.weight"),
+                    n_ff_exp,
+                    n_embd,
+                    n_expert,
+                )?;
+                let down_exps = req_expert_bank_checked(
+                    gguf,
+                    &format!("blk.{i}.ffn_down_exps.weight"),
+                    n_embd,
+                    n_ff_exp,
+                    n_expert,
+                )?;
+                LfmFfnWeights::Moe {
+                    router,
+                    exp_probs_b,
+                    gate_exps,
+                    up_exps,
+                    down_exps,
+                }
+            } else {
+                let w_gate =
+                    req_matrix_checked(gguf, &format!("blk.{i}.ffn_gate.weight"), n_ff, n_embd)?;
+                let w_up =
+                    req_matrix_checked(gguf, &format!("blk.{i}.ffn_up.weight"), n_ff, n_embd)?;
+                let w_down =
+                    req_matrix_checked(gguf, &format!("blk.{i}.ffn_down.weight"), n_embd, n_ff)?;
+                LfmFfnWeights::Dense {
+                    w_gate,
+                    w_up,
+                    w_down,
+                }
+            };
 
             let op = match kind {
                 Lfm3LayerKind::ShortConv => {
@@ -722,11 +893,48 @@ impl Lfm3Model {
                 op,
                 post_op_norm,
                 ffn_norm,
-                w_gate,
-                w_up,
-                w_down,
+                ffn,
                 post_ffn_norm,
             });
+        }
+
+        // For sparse MoE (e.g. LFM2-8B-A1B 4.4 GiB), apply tiered madvise hints:
+        // keep dense conv/attention/routers/lm_head hot while letting 32-expert banks demand-page.
+        if n_expert > 0 {
+            gguf.advise_random_range(token_embd.offset, token_embd.byte_len);
+            for l in &layers {
+                match &l.op {
+                    Lfm3OpWeights::ShortConv {
+                        in_proj, out_proj, ..
+                    } => {
+                        gguf.advise_willneed_range(in_proj.offset, in_proj.byte_len);
+                        gguf.advise_willneed_range(out_proj.offset, out_proj.byte_len);
+                    }
+                    Lfm3OpWeights::Attention {
+                        wq, wk, wv, wo, ..
+                    } => {
+                        gguf.advise_willneed_range(wq.offset, wq.byte_len);
+                        gguf.advise_willneed_range(wk.offset, wk.byte_len);
+                        gguf.advise_willneed_range(wv.offset, wv.byte_len);
+                        gguf.advise_willneed_range(wo.offset, wo.byte_len);
+                    }
+                }
+                match &l.ffn {
+                    LfmFfnWeights::Dense {
+                        w_gate,
+                        w_up,
+                        w_down,
+                    } => {
+                        gguf.advise_willneed_range(w_gate.offset, w_gate.byte_len);
+                        gguf.advise_willneed_range(w_up.offset, w_up.byte_len);
+                        gguf.advise_willneed_range(w_down.offset, w_down.byte_len);
+                    }
+                    LfmFfnWeights::Moe { router, .. } => {
+                        gguf.advise_willneed_range(router.offset, router.byte_len);
+                    }
+                }
+            }
+            gguf.advise_willneed_range(output_weight.offset, output_weight.byte_len);
         }
 
         let (rope_cos_full, rope_sin_full) =
@@ -753,6 +961,11 @@ impl Lfm3Model {
             vocab_size,
             max_ctx,
             tied_embeddings,
+            n_expert,
+            n_expert_used,
+            n_ff_exp,
+            n_layer_dense_lead,
+            expert_gating_func,
         };
 
         Ok(Self {
@@ -1118,29 +1331,108 @@ impl Lfm3Model {
                 st.x[i] += st.op_out[i];
             }
 
-            // SwiGLU FFN + post-FFN sandwich RMSNorm + residual add
+            // Dense SwiGLU or Sparse MoE FFN + optional post-FFN sandwich RMSNorm + residual add
             rms_norm(&mut st.xb, &st.x, &layer.ffn_norm, cfg.rms_norm_eps);
-            matvec_ffn_gated(
-                layer.w_gate.ggml_type,
-                slice_matrix(gguf, layer.w_gate),
-                layer.w_up.ggml_type,
-                slice_matrix(gguf, layer.w_up),
-                cfg.n_ff,
-                n_embd,
-                &st.xb,
-                &mut st.hb,
-                false, // SiLU
-                &mut st.act_cache,
-            );
-            matvec(
-                layer.w_down.ggml_type,
-                slice_matrix(gguf, layer.w_down),
-                layer.w_down.nrows,
-                layer.w_down.ncols,
-                &st.hb,
-                &mut st.op_out,
-                &mut st.act_cache,
-            );
+            match &layer.ffn {
+                LfmFfnWeights::Dense {
+                    w_gate,
+                    w_up,
+                    w_down,
+                } => {
+                    matvec_ffn_gated(
+                        w_gate.ggml_type,
+                        slice_matrix(gguf, *w_gate),
+                        w_up.ggml_type,
+                        slice_matrix(gguf, *w_up),
+                        cfg.n_ff,
+                        n_embd,
+                        &st.xb,
+                        &mut st.hb,
+                        false, // SiLU
+                        &mut st.act_cache,
+                    );
+                    matvec(
+                        w_down.ggml_type,
+                        slice_matrix(gguf, *w_down),
+                        w_down.nrows,
+                        w_down.ncols,
+                        &st.hb,
+                        &mut st.op_out,
+                        &mut st.act_cache,
+                    );
+                }
+                LfmFfnWeights::Moe {
+                    router,
+                    exp_probs_b,
+                    gate_exps,
+                    up_exps,
+                    down_exps,
+                } => {
+                    matvec(
+                        router.ggml_type,
+                        slice_matrix(gguf, *router),
+                        router.nrows,
+                        router.ncols,
+                        &st.xb,
+                        &mut st.router_logits,
+                        &mut st.act_cache,
+                    );
+                    let k_used = cfg.n_expert_used;
+                    lfm_route_topk(
+                        &st.router_logits,
+                        exp_probs_b.as_deref(),
+                        k_used,
+                        cfg.expert_gating_func,
+                        &mut st.top_idx[..k_used],
+                        &mut st.top_w[..k_used],
+                    );
+                    let n_ff_exp = cfg.n_ff_exp;
+                    moe_swiglu_gate_up(
+                        gate_exps.ggml_type,
+                        gate_exps.slice_all(gguf),
+                        gate_exps.expert_bytes,
+                        gate_exps.row_bytes,
+                        up_exps.ggml_type,
+                        up_exps.slice_all(gguf),
+                        up_exps.expert_bytes,
+                        up_exps.row_bytes,
+                        n_ff_exp,
+                        &st.top_idx[..k_used],
+                        &st.xb,
+                        &mut st.act_cache,
+                        &mut st.expert_act_all[..k_used * n_ff_exp],
+                    );
+                    if lfm_uses_q8_0(down_exps.ggml_type) && !st.down_q8_0.is_empty() {
+                        for j in 0..k_used {
+                            quantize_row_q8_0(
+                                &st.expert_act_all[j * n_ff_exp..(j + 1) * n_ff_exp],
+                                &mut st.down_q8_0[j],
+                            );
+                        }
+                    } else if lfm_uses_q8_k(down_exps.ggml_type) && !st.down_q8_k.is_empty() {
+                        for j in 0..k_used {
+                            quantize_row_q8_k(
+                                &st.expert_act_all[j * n_ff_exp..(j + 1) * n_ff_exp],
+                                &mut st.down_q8_k[j],
+                            );
+                        }
+                    }
+                    moe_inkling2_down_weighted_sum(
+                        down_exps.ggml_type,
+                        down_exps.slice_all(gguf),
+                        down_exps.expert_bytes,
+                        down_exps.row_bytes,
+                        n_embd,
+                        n_ff_exp,
+                        &st.top_idx[..k_used],
+                        &st.top_w[..k_used],
+                        &st.expert_act_all,
+                        &st.down_q8_0,
+                        &st.down_q8_k,
+                        &mut st.op_out,
+                    );
+                }
+            }
             if let Some(ref pfn) = layer.post_ffn_norm {
                 rms_norm_inplace(&mut st.op_out, pfn, cfg.rms_norm_eps);
             }
@@ -1672,42 +1964,173 @@ impl Lfm3Model {
                     );
                 }
 
-                // Batched SwiGLU FFN
-                let ffn_in = &st.batch.xb_b[..b * n_embd];
-                matmat(
-                    layer.w_gate.ggml_type,
-                    slice_matrix(gguf, layer.w_gate),
-                    layer.w_gate.nrows,
-                    layer.w_gate.ncols,
-                    b,
-                    ffn_in,
-                    &mut st.batch.hb_b[..b * n_ff],
-                );
-                matmat(
-                    layer.w_up.ggml_type,
-                    slice_matrix(gguf, layer.w_up),
-                    layer.w_up.nrows,
-                    layer.w_up.ncols,
-                    b,
-                    ffn_in,
-                    &mut st.batch.hb2_b[..b * n_ff],
-                );
-                for t in 0..b {
-                    apply_gated_act(
-                        &mut st.batch.hb_b[t * n_ff..(t + 1) * n_ff],
-                        &st.batch.hb2_b[t * n_ff..(t + 1) * n_ff],
-                        FfnActivation::SiLU,
-                    );
+                // Batched Dense SwiGLU or Bucketed Sparse MoE FFN
+                match &layer.ffn {
+                    LfmFfnWeights::Dense {
+                        w_gate,
+                        w_up,
+                        w_down,
+                    } => {
+                        let ffn_in = &st.batch.xb_b[..b * n_embd];
+                        matmat(
+                            w_gate.ggml_type,
+                            slice_matrix(gguf, *w_gate),
+                            w_gate.nrows,
+                            w_gate.ncols,
+                            b,
+                            ffn_in,
+                            &mut st.batch.hb_b[..b * n_ff],
+                        );
+                        matmat(
+                            w_up.ggml_type,
+                            slice_matrix(gguf, *w_up),
+                            w_up.nrows,
+                            w_up.ncols,
+                            b,
+                            ffn_in,
+                            &mut st.batch.hb2_b[..b * n_ff],
+                        );
+                        for t in 0..b {
+                            apply_gated_act(
+                                &mut st.batch.hb_b[t * n_ff..(t + 1) * n_ff],
+                                &st.batch.hb2_b[t * n_ff..(t + 1) * n_ff],
+                                FfnActivation::SiLU,
+                            );
+                        }
+                        matmat(
+                            w_down.ggml_type,
+                            slice_matrix(gguf, *w_down),
+                            w_down.nrows,
+                            w_down.ncols,
+                            b,
+                            &st.batch.hb_b[..b * n_ff],
+                            &mut st.batch.op_out_b[..b * n_embd],
+                        );
+                    }
+                    LfmFfnWeights::Moe {
+                        router,
+                        exp_probs_b,
+                        gate_exps,
+                        up_exps,
+                        down_exps,
+                    } => {
+                        let n_exp = cfg.n_expert;
+                        let k_used = cfg.n_expert_used;
+                        let n_ff_exp = cfg.n_ff_exp;
+                        matmat(
+                            router.ggml_type,
+                            slice_matrix(gguf, *router),
+                            router.nrows,
+                            router.ncols,
+                            b,
+                            &st.batch.xb_b[..b * n_embd],
+                            &mut st.batch.router_b[..b * n_exp],
+                        );
+                        for bkt in st.batch.moe_buckets.iter_mut() {
+                            bkt.clear();
+                        }
+                        for t in 0..b {
+                            let rl = &st.batch.router_b[t * n_exp..(t + 1) * n_exp];
+                            lfm_route_topk(
+                                rl,
+                                exp_probs_b.as_deref(),
+                                k_used,
+                                cfg.expert_gating_func,
+                                &mut st.top_idx[..k_used],
+                                &mut st.top_w[..k_used],
+                            );
+                            for j in 0..k_used {
+                                st.batch.moe_buckets[st.top_idx[j]].push((t, st.top_w[j]));
+                            }
+                        }
+
+                        st.batch.op_out_b[..b * n_embd].fill(0.0);
+                        for e in 0..n_exp {
+                            let m = st.batch.moe_buckets[e].len();
+                            if m == 0 {
+                                continue;
+                            }
+                            let wg = gate_exps.slice_expert(gguf, e);
+                            let wu = up_exps.slice_expert(gguf, e);
+                            let wd = down_exps.slice_expert(gguf, e);
+                            if m == 1 {
+                                let (tok, w) = st.batch.moe_buckets[e][0];
+                                let x_tok = &st.batch.xb_b[tok * n_embd..(tok + 1) * n_embd];
+                                matvec_ffn_gated(
+                                    gate_exps.ggml_type,
+                                    wg,
+                                    up_exps.ggml_type,
+                                    wu,
+                                    n_ff_exp,
+                                    n_embd,
+                                    x_tok,
+                                    &mut st.batch.exp_gate_b[..n_ff_exp],
+                                    false,
+                                    &mut st.act_cache,
+                                );
+                                matvec(
+                                    down_exps.ggml_type,
+                                    wd,
+                                    n_embd,
+                                    n_ff_exp,
+                                    &st.batch.exp_gate_b[..n_ff_exp],
+                                    &mut st.batch.exp_out_b[..n_embd],
+                                    &mut st.act_cache,
+                                );
+                                let dst = &mut st.batch.op_out_b[tok * n_embd..(tok + 1) * n_embd];
+                                for i in 0..n_embd {
+                                    dst[i] += w * st.batch.exp_out_b[i];
+                                }
+                            } else {
+                                for (k_idx, &(tok, _)) in st.batch.moe_buckets[e].iter().enumerate() {
+                                    st.batch.exp_in_b[k_idx * n_embd..(k_idx + 1) * n_embd]
+                                        .copy_from_slice(&st.batch.xb_b[tok * n_embd..(tok + 1) * n_embd]);
+                                }
+                                matmat(
+                                    gate_exps.ggml_type,
+                                    wg,
+                                    n_ff_exp,
+                                    n_embd,
+                                    m,
+                                    &st.batch.exp_in_b[..m * n_embd],
+                                    &mut st.batch.exp_gate_b[..m * n_ff_exp],
+                                );
+                                matmat(
+                                    up_exps.ggml_type,
+                                    wu,
+                                    n_ff_exp,
+                                    n_embd,
+                                    m,
+                                    &st.batch.exp_in_b[..m * n_embd],
+                                    &mut st.batch.exp_up_b[..m * n_ff_exp],
+                                );
+                                for k_idx in 0..m {
+                                    apply_gated_act(
+                                        &mut st.batch.exp_gate_b[k_idx * n_ff_exp..(k_idx + 1) * n_ff_exp],
+                                        &st.batch.exp_up_b[k_idx * n_ff_exp..(k_idx + 1) * n_ff_exp],
+                                        FfnActivation::SiLU,
+                                    );
+                                }
+                                matmat(
+                                    down_exps.ggml_type,
+                                    wd,
+                                    n_embd,
+                                    n_ff_exp,
+                                    m,
+                                    &st.batch.exp_gate_b[..m * n_ff_exp],
+                                    &mut st.batch.exp_out_b[..m * n_embd],
+                                );
+                                for (k_idx, &(tok, w)) in st.batch.moe_buckets[e].iter().enumerate() {
+                                    let src = &st.batch.exp_out_b[k_idx * n_embd..(k_idx + 1) * n_embd];
+                                    let dst = &mut st.batch.op_out_b[tok * n_embd..(tok + 1) * n_embd];
+                                    for i in 0..n_embd {
+                                        dst[i] += w * src[i];
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
-                matmat(
-                    layer.w_down.ggml_type,
-                    slice_matrix(gguf, layer.w_down),
-                    layer.w_down.nrows,
-                    layer.w_down.ncols,
-                    b,
-                    &st.batch.hb_b[..b * n_ff],
-                    &mut st.batch.op_out_b[..b * n_embd],
-                );
 
                 // Post-FFN sandwich norm + residual add
                 for t in 0..b {
@@ -1906,4 +2329,164 @@ fn load_opt_vec_checked(
     let mut out = vec![0.0f32; n];
     dequantize_row(info.ggml_type, data, &mut out);
     Ok(Some(out))
+}
+
+#[inline]
+fn lfm_uses_q8_0(t: GgmlType) -> bool {
+    matches!(t, GgmlType::Q4_0 | GgmlType::Q4_1 | GgmlType::Q5_0 | GgmlType::Q8_0)
+}
+
+#[inline]
+fn lfm_uses_q8_k(t: GgmlType) -> bool {
+    matches!(
+        t,
+        GgmlType::Q2K
+            | GgmlType::Q3K
+            | GgmlType::Q4K
+            | GgmlType::Q5K
+            | GgmlType::Q6K
+            | GgmlType::IQ2S
+            | GgmlType::IQ2XS
+            | GgmlType::IQ2XXS
+            | GgmlType::IQ3S
+            | GgmlType::IQ3XXS
+            | GgmlType::IQ4NL
+            | GgmlType::IQ4XS
+    )
+}
+
+/// Exact `Lfm2MoeTopKRouter` routing:
+/// - `gating_func == 2`: `probs = sigmoid(logits)`
+/// - `gating_func == 1`: `probs = softmax(logits)`
+/// - If `exp_probs_b` is present, select top-`k` by `probs + bias`, then gather raw `probs[e]`
+/// - Normalize top-`k` weights by `sum + 1e-6` (matching `modeling_lfm2_moe.py` & `llama.cpp`).
+fn lfm_route_topk(
+    logits: &[f32],
+    bias: Option<&[f32]>,
+    k: usize,
+    gating_func: usize,
+    out_idx: &mut [usize],
+    out_w: &mut [f32],
+) {
+    let n = logits.len();
+    let mut probs = [0.0f32; 256];
+    let probs_slice: &mut [f32] = if n <= 256 {
+        &mut probs[..n]
+    } else {
+        // Fallback rarely hit (LFM2-MoE has 32 experts)
+        unreachable!("lfm_route_topk supports up to 256 experts")
+    };
+    if gating_func == 1 {
+        let mut mx = f32::NEG_INFINITY;
+        for &v in logits {
+            if v > mx {
+                mx = v;
+            }
+        }
+        let mut s = 0.0f32;
+        for i in 0..n {
+            let e = (logits[i] - mx).exp();
+            probs_slice[i] = e;
+            s += e;
+        }
+        let inv = 1.0 / s.max(1e-12);
+        for p in probs_slice.iter_mut() {
+            *p *= inv;
+        }
+    } else {
+        for i in 0..n {
+            probs_slice[i] = 1.0 / (1.0 + (-logits[i]).exp());
+        }
+    }
+
+    let mut sel_scores = [f32::NEG_INFINITY; 32];
+    for j in 0..k {
+        out_idx[j] = 0;
+        sel_scores[j] = f32::NEG_INFINITY;
+    }
+    for i in 0..n {
+        let s = match bias {
+            Some(b) => probs_slice[i] + b[i],
+            None => probs_slice[i],
+        };
+        // Insertion sort descending into top-k (deterministic tie-break: smaller expert index wins)
+        let mut pos = k;
+        while pos > 0 && s > sel_scores[pos - 1] {
+            pos -= 1;
+        }
+        if pos < k {
+            for shift in (pos + 1..k).rev() {
+                sel_scores[shift] = sel_scores[shift - 1];
+                out_idx[shift] = out_idx[shift - 1];
+            }
+            sel_scores[pos] = s;
+            out_idx[pos] = i;
+        }
+    }
+    let mut sum = 0.0f32;
+    for j in 0..k {
+        let w = probs_slice[out_idx[j]];
+        out_w[j] = w;
+        sum += w;
+    }
+    let inv = 1.0 / (sum + 1e-6);
+    for j in 0..k {
+        out_w[j] *= inv;
+    }
+}
+
+fn req_expert_bank_checked(
+    gguf: &GgufFile,
+    name: &str,
+    expected_nrows: usize,
+    expected_ncols: usize,
+    expected_experts: usize,
+) -> Result<LfmExpertBank> {
+    let info = gguf
+        .tensor_info(name)
+        .ok_or_else(|| PocketError::MissingTensor(name.to_owned()))?;
+    if info.n_dims != 3
+        || info.dims[0] as usize != expected_ncols
+        || info.dims[1] as usize != expected_nrows
+        || info.dims[2] as usize != expected_experts
+    {
+        return Err(PocketError::ShapeMismatch {
+            tensor: name.to_owned(),
+            expected: format!("[{expected_ncols}, {expected_nrows}, {expected_experts}]"),
+            actual: format!("{:?}", info.dims),
+        });
+    }
+    let bs = info.ggml_type.block_size();
+    if expected_ncols % bs != 0 {
+        return Err(PocketError::InvalidGguf(format!(
+            "expert tensor '{name}' ncols={expected_ncols} not divisible by {} block size {bs}",
+            info.ggml_type.name()
+        )));
+    }
+    let row_bytes = (expected_ncols / bs)
+        .checked_mul(info.ggml_type.type_size())
+        .ok_or_else(|| PocketError::InvalidGguf(format!("row_bytes overflow in '{name}'")))?;
+    let expert_bytes = row_bytes
+        .checked_mul(expected_nrows)
+        .ok_or_else(|| PocketError::InvalidGguf(format!("expert_bytes overflow in '{name}'")))?;
+    let total_bytes = expert_bytes
+        .checked_mul(expected_experts)
+        .ok_or_else(|| PocketError::InvalidGguf(format!("total_bytes overflow in '{name}'")))?;
+    let end = info
+        .abs_offset
+        .checked_add(total_bytes)
+        .ok_or_else(|| PocketError::InvalidGguf(format!("offset overflow in '{name}'")))?;
+    if info.byte_len < total_bytes || end > gguf.raw_bytes().len() {
+        return Err(PocketError::InvalidGguf(format!(
+            "expert tensor '{name}' byte range out of bounds ({end} > {})",
+            gguf.raw_bytes().len()
+        )));
+    }
+    Ok(LfmExpertBank {
+        offset: info.abs_offset,
+        ggml_type: info.ggml_type,
+        row_bytes,
+        expert_bytes,
+        total_bytes,
+    })
 }

@@ -779,3 +779,148 @@ fn lfm3_error_bounds_and_partial_rope_effect() {
     let _ = std::fs::remove_file(&path_partial);
     let _ = std::fs::remove_file(&path_full);
 }
+
+#[test]
+fn lfm2moe_end_to_end_parity_determinism_and_snapshot() {
+    // Synthetic `lfm2moe` model matching `LiquidAI/LFM2-8B-A1B-GGUF` structure:
+    // - 4 layers: [ShortConv (dense), FullAttention (MoE), ShortConv (MoE), FullAttention (MoE)]
+    // - `leading_dense_block_count = 1`, `expert_count = 8`, `expert_used_count = 4`, `gating_func = 2` (sigmoid + exp_probs_b)
+    // - `shortconv.l_cache = 3`, `token_embd_norm.weight` as final output norm, tied embeddings, Q4_0 weights
+    let path = temp_gguf_path("lfm2moe_e2e");
+    let n_layer = 4usize;
+    let n_embd = 64usize;
+    let n_ff = 128usize;
+    let n_ff_exp = 64usize;
+    let n_head = 4usize;
+    let n_head_kv = 2usize;
+    let head_dim = 16usize;
+    let vocab = 48usize;
+    let conv_l = 3usize;
+    let n_expert = 8usize;
+    let n_expert_used = 4usize;
+    let kv_counts: Vec<i32> = vec![0, n_head_kv as i32, 0, n_head_kv as i32];
+
+    let mut w = GgufWriter::new();
+    w.add_meta("general.architecture", WriterMeta::Str("lfm2moe".into()));
+    w.add_meta("lfm2moe.block_count", WriterMeta::U32(n_layer as u32));
+    w.add_meta("lfm2moe.embedding_length", WriterMeta::U32(n_embd as u32));
+    w.add_meta("lfm2moe.feed_forward_length", WriterMeta::U32(n_ff as u32));
+    w.add_meta("lfm2moe.expert_feed_forward_length", WriterMeta::U32(n_ff_exp as u32));
+    w.add_meta("lfm2moe.expert_count", WriterMeta::U32(n_expert as u32));
+    w.add_meta("lfm2moe.expert_used_count", WriterMeta::U32(n_expert_used as u32));
+    w.add_meta("lfm2moe.leading_dense_block_count", WriterMeta::U32(1));
+    w.add_meta("lfm2moe.expert_gating_func", WriterMeta::U32(2));
+    w.add_meta("lfm2moe.attention.head_count", WriterMeta::U32(n_head as u32));
+    w.add_meta("lfm2moe.attention.head_count_kv", WriterMeta::I32Array(kv_counts.clone()));
+    w.add_meta("lfm2moe.attention.key_length", WriterMeta::U32(head_dim as u32));
+    w.add_meta("lfm2moe.shortconv.l_cache", WriterMeta::U32(conv_l as u32));
+    w.add_meta("lfm2moe.context_length", WriterMeta::U32(128));
+    w.add_meta("lfm2moe.rope.freq_base", WriterMeta::F32(1_000_000.0));
+    w.add_meta("lfm2moe.attention.layer_norm_rms_epsilon", WriterMeta::F32(1e-5));
+
+    let mut rng = 0x51A9_2B3Cu64;
+    let mut fill = |n: usize, scale: f32| -> Vec<f32> {
+        (0..n)
+            .map(|_| {
+                rng = rng.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                let u = ((rng >> 33) as f32) / (u32::MAX as f32) - 0.5;
+                u * scale
+            })
+            .collect()
+    };
+
+    let q_dim = n_head * head_dim;
+    let kv_dim = n_head_kv * head_dim;
+    w.add_tensor("token_embd.weight", &[n_embd, vocab], GgmlType::Q4_0, encode_q4_0(&fill(vocab * n_embd, 0.2)));
+    w.add_tensor("token_embd_norm.weight", &[n_embd], GgmlType::F32, encode_f32(&vec![1.0f32; n_embd]));
+
+    for i in 0..n_layer {
+        w.add_tensor(&format!("blk.{i}.attn_norm.weight"), &[n_embd], GgmlType::F32, encode_f32(&vec![1.0f32; n_embd]));
+        w.add_tensor(&format!("blk.{i}.ffn_norm.weight"), &[n_embd], GgmlType::F32, encode_f32(&vec![1.0f32; n_embd]));
+        if kv_counts[i] == 0 {
+            w.add_tensor(&format!("blk.{i}.shortconv.in_proj.weight"), &[n_embd, 3 * n_embd], GgmlType::Q4_0, encode_q4_0(&fill(3 * n_embd * n_embd, 0.15)));
+            w.add_tensor(&format!("blk.{i}.shortconv.out_proj.weight"), &[n_embd, n_embd], GgmlType::Q4_0, encode_q4_0(&fill(n_embd * n_embd, 0.15)));
+            w.add_tensor(&format!("blk.{i}.shortconv.conv.weight"), &[conv_l, n_embd], GgmlType::F32, encode_f32(&fill(conv_l * n_embd, 0.25)));
+        } else {
+            w.add_tensor(&format!("blk.{i}.attn_q.weight"), &[n_embd, q_dim], GgmlType::Q4_0, encode_q4_0(&fill(q_dim * n_embd, 0.15)));
+            w.add_tensor(&format!("blk.{i}.attn_k.weight"), &[n_embd, kv_dim], GgmlType::Q4_0, encode_q4_0(&fill(kv_dim * n_embd, 0.15)));
+            w.add_tensor(&format!("blk.{i}.attn_v.weight"), &[n_embd, kv_dim], GgmlType::Q4_0, encode_q4_0(&fill(kv_dim * n_embd, 0.15)));
+            w.add_tensor(&format!("blk.{i}.attn_output.weight"), &[q_dim, n_embd], GgmlType::Q4_0, encode_q4_0(&fill(n_embd * q_dim, 0.15)));
+            w.add_tensor(&format!("blk.{i}.attn_q_norm.weight"), &[head_dim], GgmlType::F32, encode_f32(&vec![1.0f32; head_dim]));
+            w.add_tensor(&format!("blk.{i}.attn_k_norm.weight"), &[head_dim], GgmlType::F32, encode_f32(&vec![1.0f32; head_dim]));
+        }
+        if i == 0 {
+            w.add_tensor(&format!("blk.{i}.ffn_gate.weight"), &[n_embd, n_ff], GgmlType::Q4_0, encode_q4_0(&fill(n_ff * n_embd, 0.15)));
+            w.add_tensor(&format!("blk.{i}.ffn_up.weight"), &[n_embd, n_ff], GgmlType::Q4_0, encode_q4_0(&fill(n_ff * n_embd, 0.15)));
+            w.add_tensor(&format!("blk.{i}.ffn_down.weight"), &[n_ff, n_embd], GgmlType::Q4_0, encode_q4_0(&fill(n_embd * n_ff, 0.15)));
+        } else {
+            w.add_tensor(&format!("blk.{i}.ffn_gate_inp.weight"), &[n_embd, n_expert], GgmlType::F32, encode_f32(&fill(n_expert * n_embd, 0.3)));
+            w.add_tensor(&format!("blk.{i}.exp_probs_b.bias"), &[n_expert], GgmlType::F32, encode_f32(&fill(n_expert, 0.1)));
+            w.add_tensor(&format!("blk.{i}.ffn_gate_exps.weight"), &[n_embd, n_ff_exp, n_expert], GgmlType::Q4_0, encode_q4_0(&fill(n_expert * n_ff_exp * n_embd, 0.15)));
+            w.add_tensor(&format!("blk.{i}.ffn_up_exps.weight"), &[n_embd, n_ff_exp, n_expert], GgmlType::Q4_0, encode_q4_0(&fill(n_expert * n_ff_exp * n_embd, 0.15)));
+            w.add_tensor(&format!("blk.{i}.ffn_down_exps.weight"), &[n_ff_exp, n_embd, n_expert], GgmlType::Q4_0, encode_q4_0(&fill(n_expert * n_embd * n_ff_exp, 0.15)));
+        }
+    }
+    w.write_to_file(&path).unwrap();
+
+    let gguf = GgufFile::open(&path).unwrap();
+    let model = Lfm3Model::from_gguf(&gguf, Some(128)).unwrap();
+    assert_eq!(model.kv_layer_count(), 2);
+    assert_eq!(model.config.n_conv_layers, 2);
+    assert_eq!(model.config.n_expert, 8);
+    assert_eq!(model.config.n_expert_used, 4);
+    assert_eq!(model.config.n_layer_dense_lead, 1);
+    assert!(model.config.layer_kinds.iter().all(|k| *k != Lfm3LayerKind::SlidingAttention));
+
+    let prompt = [1u32, 7, 14, 29, 3, 19, 41, 8, 22, 5];
+
+    // 1. Single-token vs batched prefill parity
+    let mut kv_seq = KvCache::with_mode_checked(2, 128, kv_dim, head_dim, KvQuantMode::F16);
+    let mut st_seq = Lfm3State::new(&model.config);
+    let mut log_seq = vec![0.0f32; vocab];
+    for (p, &tok) in prompt.iter().enumerate() {
+        let out = if p + 1 == prompt.len() { Some(log_seq.as_mut_slice()) } else { None };
+        model.forward_token(&gguf, tok, p, &mut kv_seq, &mut st_seq, out).unwrap();
+    }
+
+    let mut kv_bat = KvCache::with_mode_checked(2, 128, kv_dim, head_dim, KvQuantMode::F16);
+    let mut st_bat = Lfm3State::new(&model.config);
+    let mut log_bat = vec![0.0f32; vocab];
+    model.forward_batch(&gguf, &prompt, 0, &mut kv_bat, &mut st_bat, Some(&mut log_bat)).unwrap();
+    let diff = max_abs_diff(&log_seq, &log_bat);
+    assert!(diff < 2e-3, "lfm2moe seq vs batch diverged: {diff}");
+
+    // 2. Thread determinism (1T == 4T)
+    pool::configure(1);
+    let mut kv1 = KvCache::new_checked(2, 128, kv_dim, head_dim);
+    let mut st1 = Lfm3State::new(&model.config);
+    let mut log1 = vec![0.0f32; vocab];
+    model.forward_batch(&gguf, &prompt[..8], 0, &mut kv1, &mut st1, None).unwrap();
+    model.forward_token(&gguf, prompt[8], 8, &mut kv1, &mut st1, None).unwrap();
+    model.forward_token(&gguf, prompt[9], 9, &mut kv1, &mut st1, Some(&mut log1)).unwrap();
+
+    pool::configure(4);
+    let mut kv4 = KvCache::new_checked(2, 128, kv_dim, head_dim);
+    let mut st4 = Lfm3State::new(&model.config);
+    let mut log4 = vec![0.0f32; vocab];
+    model.forward_batch(&gguf, &prompt[..8], 0, &mut kv4, &mut st4, None).unwrap();
+    model.forward_token(&gguf, prompt[8], 8, &mut kv4, &mut st4, None).unwrap();
+    model.forward_token(&gguf, prompt[9], 9, &mut kv4, &mut st4, Some(&mut log4)).unwrap();
+    assert_eq!(log1, log4, "lfm2moe logits must be bit-exact across 1T and 4T");
+
+    // 3. Snapshot serialize + restore exact continuation
+    let snap = st1.snapshot_prefix(&kv1, prompt.len()).unwrap();
+    let mut wire = Vec::new();
+    snap.write_to(&mut wire).unwrap();
+    let restored = Lfm3PrefixSnapshot::read_from(&mut Cursor::new(&wire)).unwrap();
+    let mut kv_r = KvCache::new_checked(2, 128, kv_dim, head_dim);
+    let mut st_r = Lfm3State::new(&model.config);
+    assert!(st_r.restore_prefix(&mut kv_r, &restored));
+    let mut next_a = vec![0.0f32; vocab];
+    let mut next_b = vec![0.0f32; vocab];
+    model.forward_token(&gguf, 11, prompt.len(), &mut kv1, &mut st1, Some(&mut next_a)).unwrap();
+    model.forward_token(&gguf, 11, prompt.len(), &mut kv_r, &mut st_r, Some(&mut next_b)).unwrap();
+    assert_eq!(next_a, next_b, "lfm2moe restored prefix continuation must match bit-for-bit");
+
+    let _ = std::fs::remove_file(&path);
+}

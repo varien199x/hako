@@ -91,7 +91,7 @@ impl ModelConfig {
             "muse-glimmer" => (ArchKind::MuseGlimmer, RopeStyle::Normal, FfnActivation::SiLU),
             "inkling2" | "inkling2_loop" => (ArchKind::Inkling2, RopeStyle::Normal, FfnActivation::SiLU),
             "minicpm5_moe" => (ArchKind::MiniCpm5, RopeStyle::NeoX, FfnActivation::SiLU),
-            "lfm3" => (ArchKind::Lfm3, RopeStyle::NeoX, FfnActivation::SiLU),
+            "lfm3" | "lfm2" | "lfm2moe" => (ArchKind::Lfm3, RopeStyle::NeoX, FfnActivation::SiLU),
             other => {
                 return Err(PocketError::UnsupportedArch(other.to_owned()));
             }

@@ -1,6 +1,6 @@
 # Hako (`pocketrs`)
 
-A pure-Rust, **zero-`llama.cpp`** on-device LLM inference engine, cross-platform terminal UI (`pocket`), and **3.51 MB universal Android APK** (`hako.apk`) built for **Android**, **Windows**, **macOS**, and **Linux**.
+A pure-Rust, **zero-`llama.cpp`** on-device LLM inference engine, cross-platform terminal UI (`pocket`), and **3.56 MB universal Android APK** (`hako.apk`) built for **Android**, **Windows**, **macOS**, and **Linux**.
 
 Everything runs locally on device — no `llama.cpp`, no `candle`, no `burn`, no React Native/Compose bloat, and no cloud telemetry.
 
@@ -35,6 +35,7 @@ Hako ships a curated three-tier model lineup tuned and verified on real mobile h
 |---|---|---|---:|---:|---:|---|
 | **Universal Default** *(out-of-the-box)* | **`Qwen3 4B Instruct 2507`** (`qwen3-4b-instruct-2507`) | `Q4_K_M` · `2.33 GiB` | `9.15–9.8 tok/s` (`1.12 s` TTFT) | `2.45 GB` | **`13/13` (`100%`)** | Everyday assistant, coding, JSON & tool use on 8–16 GB phones; instant direct replies with zero `<think>` stall |
 | **Fast / Low-RAM / Battery Default** | **`LFM3 1.7B`** (`lfm3-1.7b`) | `QAD Q4_0` · `1,001 MiB` | **`15.1–22.7 tok/s`** (`14.23 tok/s` 5-min sustained, `-2.8%` thermal drop) | **`1.06 GB`** | `11/13` (`84.6%`) | 4–8 GB devices, long battery-conscious sessions, `24.5×` cold-restart prefix restore |
+| **1B-Active MoE (OEM-Clamp Resilient)** | **`LFM2 8B A1B`** (`lfm2-8b-a1b`, `lfm2moe`) | `Q4_0` · `4.41 GiB` | *(1.5B active / 32 experts top-4)* | `~4.6 GB` | — | Devices with aggressive OEM CPU frequency clamps (e.g. RedMagic / Snapdragon 8 Elite 1 GHz caps) |
 | **Flagship 16 GB+ Power-User** | **`MiniCPM5 15B`** (`minicpm5-15b`, `A2.5B` MoE) | `Q4_K_M` · `8.49 GiB` | `8.1–12.6 tok/s` (**`7.46 tok/s`** 5-min sustained, `+44%` vs. 4B) | `7.27 GB` (`36 MB` dirty) | **`12/13` (`92.3%`)** | 16 GB+ flagship phones; 15B sparse MoE (160 experts + shared), `29.8 MiB` 2k KV, opt-in `/think` mode |
 
 > Hako's Android onboarding and `pocket devices` automatically recommend **`Qwen3 4B Instruct 2507`** on devices with `≥ 6.5 GiB` RAM and **`LFM3 1.7B`** on `4–6 GiB` devices.
@@ -75,11 +76,11 @@ Full serialized Pixel 10 Pro XL context scaling (32–4,848 tokens), 5-minute th
 - **Memory & Latency Discipline**:
   - **`Q8_0` quantized KV cache** (`model.rs`) — `-46.9%` KV RAM vs. F16 with automatic `head_dim % 32 == 0` guard.
   - **In-memory + Disk-backed System-Prompt KV Prefix Cache (`HAKOKV01`)**: Captures exact KV + Inkling-2 48-slot recurrent short-conv history + DSpark/DFlash-2 feature KV at the system-prompt boundary and persists atomically to `files/kv_cache/` with model/context/quant fingerprinting — surviving both `+ New chat` and full app restarts.
-  - **Big-cluster CPU pinning + Android ADPF (`pool.rs`)**: Pins worker and caller JNI threads onto performance cores (`cpu2..cpu7` on Tensor G5) and dynamically binds `libandroid.so`'s `APerformanceHintSession` (`dlopen`, zero link dependency) to prevent mid-generation DVFS downclocking.
+  - **Clamp-aware CPU pinning, live clock telemetry & Android ADPF (`pool.rs`, `device.rs`)**: On big.LITTLE SoCs (Tensor G5), pins workers onto performance cores (`cpu2..cpu7`); on all-big Prime+Perf SoCs (Snapdragon 8 Elite `2× 4.32 GHz + 6× 3.53 GHz`), defaults to the uniform Performance cluster to avoid tripping OEM non-game power clamps (e.g., RedMagic 1 GHz caps at cool temps; override via `POCKET_CPUS` / `POCKET_INCLUDE_PRIME=1` / `POCKET_NO_ADPF=1`). Reads live `scaling_max_freq` vs. `cpuinfo_max_freq` to surface OEM frequency clamps directly in the Engine sheet and `pocket devices`.
   - **Vulkan 1.2+ Compute Hybrid (`vulkan.rs`)**: Zero-dependency `dlopen("libvulkan.so")` SoA compute shaders (`IQ2_S` + `Q4_K`), including paired single-submit batched prefill (`submit_matmat_pair`) for `(w_gate, w_up)`, `(wk, wv)`, and `(wq, attn_gate)` (`POCKET_VK_PREFILL=1` / `POCKET_VK_SPLIT=0.50`).
 - **Broad Model Architecture Support (Strict Gating)**:
   - `minicpm5_moe` (**MiniCPM5-15B-A2.5B**: 160 routed experts top-16 + shared expert, auxiliary-loss-free sigmoid router, gated attention, 16:1 GQA, single-barrier fused MoE SwiGLU, thinking & non-thinking modes)
-  - `lfm3` (**Liquid AI LFM3-1.7B**: 13 gated causal short-conv + 5 SWA-256 + 6 partial-RoPE full-attention layers, sandwich norms, compact 11-layer KV cache, serializable conv+KV prefix snapshots, opt-in DFlash-2 support)
+  - `lfm3` / `lfm2` / `lfm2moe` (**Liquid AI LFM3-1.7B**, **LFM2-8B-A1B** 1B-active 32-expert top-4 MoE, **LFM2-24B-A2B**: gated causal short-conv + SWA/full-attention, compact attention-only KV cache, serializable conv+KV prefix snapshots, opt-in DFlash-2 support)
   - `inkling2` / `inkling2_loop` (Looped MoE + Block Attention Residuals + short-conv + NoPE relative-bias + SITU)
   - `muse-glimmer` (hybrid SWA + sigmoid `attn_gate` + ATEM template)
   - `gemma` / `gemma2` / `gemma3` (dual local-SWA `10k` vs. global `1M` RoPE + linear RoPE scaling + `query_pre_attn_scalar` + GeGLU + softcapping)
@@ -87,7 +88,7 @@ Full serialized Pixel 10 Pro XL context scaling (32–4,848 tokens), 5-minute th
   - Unknown architectures fail explicitly with `UnsupportedArch` (zero silent Llama fallback)
 
 ### 2. Native Android App — Hako ("Sumi × Sigil", `android-app/`)
-- **3.51 MB universal APK** (`arm64-v8a` + `x86_64`, 16 KB page-aligned for Android 15/16/17, uncompressed `.so` for direct `mmap`).
+- **3.56 MB universal APK** (`arm64-v8a` + `x86_64`, 16 KB page-aligned for Android 15/16/17, uncompressed `.so` for direct `mmap`).
 - Custom chamfered `Sumi × Sigil` UI built directly on Android Canvas/Views with subsetted `Instrument Sans` + `IBM Plex Mono` (`69.8 KB` compressed).
 - Real chunk-level prefill progress (`Reading your prompt · tok/s · ETA`), live decode sparkline, `Engine` inspector (context length, max tokens, threads, temperature, speculative toggle, system prompt editor), persistent `Logs` chat history (`files/chats`), and 4-stream resumable Hugging Face downloader with foreground `InferenceService` notifications and calibrated live RAM-fit classification.
 

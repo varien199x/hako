@@ -509,6 +509,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 d.physical_cores, d.logical_cores, d.recommended_threads
             );
             println!("  SIMD ISA:    {}", d.simd_isa);
+            if !d.cpu_clock_status.is_empty() {
+                println!("  CPU Clock:   {}", d.cpu_clock_status);
+            }
             println!(
                 "  RAM:         {:.2} GB available / {:.2} GB total",
                 d.available_ram_gb(),
